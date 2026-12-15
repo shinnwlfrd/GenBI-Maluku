@@ -3,7 +3,7 @@ import {
   ApiResponseLike,
   hasValidSession,
   isAdminConfigured,
-} from '../_session';
+} from '../_session.js';
 
 // GET /api/admin/me -> { loggedIn, configured }
 export default async function handler(req: ApiRequestLike, res: ApiResponseLike) {

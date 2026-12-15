@@ -2,7 +2,7 @@ import {
   ApiRequestLike,
   ApiResponseLike,
   clearSessionCookie,
-} from '../_session';
+} from '../_session.js';
 
 // POST /api/admin/logout -> clears the session cookie
 export default async function handler(req: ApiRequestLike, res: ApiResponseLike) {

@@ -5,7 +5,7 @@ import {
   hasValidSession,
   isSameOrigin,
   parseBody,
-} from './_session';
+} from './_session.js';
 import {
   INITIAL_POSTS,
   INITIAL_PROGRAMS,
@@ -19,7 +19,7 @@ import {
   INITIAL_AUDIT_LOGS,
   INITIAL_IMPACT_STATS,
   INITIAL_NEWSLETTER_SUBSCRIBERS,
-} from '../src/utils/cmsLogic';
+} from '../src/utils/cmsLogic.js';
 
 const BUNDLED_DATA = {
   posts: INITIAL_POSTS,

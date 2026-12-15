@@ -9,7 +9,7 @@ import {
   recordLoginFailure,
   recordLoginSuccess,
   setSessionCookie,
-} from '../_session';
+} from '../_session.js';
 
 // POST /api/admin/login { password } -> httpOnly session cookie
 export default async function handler(req: ApiRequestLike, res: ApiResponseLike) {
