@@ -1,0 +1,6 @@
+{
+  "name": "GenBI Maluku — Website Resmi & Panel CMS",
+  "description": "Pusat informasi resmi komunitas Generasi Baru Indonesia (GenBI) Wilayah Maluku di bawah binaan Kantor Perwakilan Bank Indonesia Provinsi Maluku, dilengkapi dengan sistem manajemen konten (CMS) terintegrasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

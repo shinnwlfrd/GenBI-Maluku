@@ -1,0 +1,13 @@
+node_modules/
+.playwright-mcp/
+.aistudio/
+.opencode/
+opencode.json
+GenBI-Hover.zip
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example

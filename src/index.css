@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-700: #7A1F2B;
+  --color-brand-800: #5E1620;
+  --color-brand-100: #F6E6E8;
+  --color-navy-900: #1B2A4A;
+  --color-navy-800: #253861;
+  --color-navy-100: #E8EEF8;
+  --color-gold-500: #D4A017;
+  --color-gold-600: #B98B12;
+  --color-gold-800: #8F6806;
+  --color-gold-100: #FDF4DC;
+  --color-teal-600: #0E7C86;
+  --color-teal-700: #0B6B74;
+  --color-teal-100: #E3F4F6;
+  --color-paper: #FAF8F5;
+  --color-surface: #F1EDE6;
+  --color-line: #E0DACD;
+  --color-ink: #2B2620;
+  --color-ink-muted: #6E665E;
+  --color-danger: #C0392B;
+  --color-danger-100: #FDEDEC;
+  --color-success: #2E7D32;
+  --color-success-100: #E6F3EA;
+  --color-warning: #F59E0B;
+  --color-info: #2563EB;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  /* Visible keyboard focus everywhere (WCAG 2.4.7) — gold ring reads on paper, navy, and maroon. */
+  :focus-visible {
+    outline: 3px solid var(--color-gold-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Pointer affordance set once in the base layer (antislop R-39): Tailwind
+     preflight resets buttons to the default cursor, which reads as text. */
+  button:not(:disabled),
+  a[href],
+  summary,
+  select,
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  label:has(> input) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+@keyframes partner-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.partner-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  background-color: var(--color-surface);
+  will-change: transform;
+  animation: partner-marquee-scroll 28s linear infinite;
+}
+
+.partner-marquee-viewport:hover .partner-marquee-track,
+.partner-marquee-viewport:focus-within .partner-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes image-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.image-placeholder-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(250, 248, 245, 0.45) 50%,
+    transparent 100%
+  );
+  animation: image-shimmer-sweep 1.5s ease-in-out infinite;
+}
+
+.hero-strive-surface {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse 68% 58% at 88% 12%, rgba(212, 160, 23, 0.13), transparent 62%),
+    radial-gradient(ellipse 60% 55% at 8% 88%, rgba(122, 31, 43, 0.07), transparent 60%),
+    radial-gradient(ellipse 46% 42% at 52% 28%, rgba(11, 107, 116, 0.05), transparent 60%),
+    linear-gradient(180deg, #FAF8F5 0%, #F7F3EC 68%, #F4EFE7 100%);
+}
+
+@keyframes lightbox-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lightbox-overlay-enter {
+  animation: lightbox-overlay-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hover-card-lift {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-media-zoom {
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hover-btn-glide {
+  transition:
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1.5px;
+  padding-bottom: 1px;
+  transition:
+    background-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .hover-card-lift:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(122, 31, 43, 0.34);
+    box-shadow:
+      0 12px 28px -10px rgba(43, 38, 32, 0.12),
+      0 4px 10px -4px rgba(43, 38, 32, 0.05);
+  }
+
+  .group:hover .hover-media-zoom,
+  .group:focus-visible .hover-media-zoom {
+    transform: scale3d(1.035, 1.035, 1);
+  }
+
+  .hover-btn-glide:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+
+  .hover-btn-glide:active {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .hover-link-underline:hover,
+  .hover-link-underline:focus-visible {
+    background-size: 100% 1.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hover-card-lift:hover,
+  .group:hover .hover-media-zoom,
+  .group:focus-visible .hover-media-zoom,
+  .hover-btn-glide:hover {
+    transform: none !important;
+  }
+
+  .partner-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .partner-marquee-duplicate {
+    display: none !important;
+  }
+}
