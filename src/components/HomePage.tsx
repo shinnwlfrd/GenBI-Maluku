@@ -109,6 +109,16 @@ const HERO_LAYER_Z: Record<string, number> = {
   'Koordinator Media Wilayah': 34,
 };
 
+// Susunan grid mobile: baris atas Wakil, Ketua, Sekretaris; baris bawah
+// Bendahara dan Koordinator Media mengapit posisi tengah.
+const MOBILE_WILAYAH_ROLES = [
+  'Wakil Ketua Umum',
+  'Ketua Umum',
+  'Sekretaris Umum',
+  'Bendahara Umum',
+  'Koordinator Media Wilayah',
+] as const;
+
 const KOMISARIAT_CORE_ROLES = [
   'Koordinator Komisariat',
   'Wakil Koordinator Komisariat',
@@ -241,6 +251,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   const verifiedStats = stats.filter((s) => s.verified);
   const coreOfficers = HERO_CORE_ROLES.map((role) =>
     members.find((m) => m.unitId === 'unit-wilayah' && m.role === role)
+  ).filter((m): m is MemberOfficer => Boolean(m));
+  const mobileWilayahOfficers = MOBILE_WILAYAH_ROLES.map((role) =>
+    coreOfficers.find((o) => o.role === role)
   ).filter((m): m is MemberOfficer => Boolean(m));
   const [activeOfficerId, setActiveOfficerId] = useState<string | null>(null);
   const activeOfficer = coreOfficers.find((o) => o.id === activeOfficerId) ?? null;
@@ -464,7 +477,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
               </div>
 
-              {/* Mobile-only: animasi figur khusus desktop diganti grid pengurus statis 2–3 kolom. */}
+              {/* Mobile-only: animasi figur khusus desktop diganti grid pengurus statis.
+                  Baris atas Wakil, Ketua, Sekretaris; baris bawah Bendahara dan Media. */}
               <div className="space-y-3 md:hidden">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
@@ -473,8 +487,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <p className="text-xs text-ink-muted font-medium">Periode 2026–2027</p>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
-                  {coreOfficers.map((officer) => (
-                    <Card key={officer.id} className="overflow-hidden">
+                  {mobileWilayahOfficers.map((officer, idx) => (
+                    <Card
+                      key={officer.id}
+                      className={`overflow-hidden ${idx === 4 ? 'col-start-3' : ''}`}
+                    >
                       <OfficerPortraitFrame member={officer} roleFallback={officer.role} />
                       <div className="space-y-0.5 p-2.5">
                         <p className="text-xs font-bold leading-tight text-ink">{officer.name}</p>
