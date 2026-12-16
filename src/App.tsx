@@ -753,6 +753,10 @@ export default function App() {
               onNavigate={handleNavigate}
               onSelectUnitTab={(unitId) => setSelectedOrgUnitId(unitId)}
             />
+            <div
+              aria-hidden="true"
+              className="h-[calc(3.5rem+env(safe-area-inset-bottom))] bg-navy-900 lg:hidden"
+            />
             <BackToTopButton />
           </>
         )}

@@ -894,7 +894,7 @@ export const BackToTopButton: React.FC<{ threshold?: number }> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.92 }}
           transition={{ duration: 0.42, ease: FADE_IN_UP_EASE }}
-          className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-brand-700 hover:bg-brand-800 text-white border border-white/20 shadow-lg hover:shadow-xl hover:-translate-y-1 active:translate-y-0 flex items-center justify-center transition-[background-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+          className="fixed bottom-24 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-brand-700 text-white shadow-lg transition-[background-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-brand-800 hover:shadow-xl hover:-translate-y-1 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 cursor-pointer sm:h-12 sm:w-12 lg:bottom-8 lg:right-8"
         >
           <ArrowUp className="w-5 h-5" aria-hidden="true" />
         </motion.button>

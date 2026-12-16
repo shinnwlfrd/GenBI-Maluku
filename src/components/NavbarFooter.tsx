@@ -8,6 +8,11 @@ import {
   Instagram,
   Youtube,
   Building2,
+  Home,
+  Users,
+  Briefcase,
+  FileText,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -24,6 +29,15 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
     { path: '/program', label: 'Program Kerja' },
     { path: '/berita', label: 'Berita & Kegiatan' },
     { path: '/galeri', label: 'Galeri' },
+  ];
+
+  // Navigasi bawah khusus mobile (pola tersendiri, bukan adaptasi nav desktop).
+  const mobileNavItems = [
+    { path: '/', label: 'Beranda', Icon: Home },
+    { path: '/tentang', label: 'Tentang', Icon: Users },
+    { path: '/program', label: 'Program', Icon: Briefcase },
+    { path: '/berita', label: 'Berita', Icon: FileText },
+    { path: '/galeri', label: 'Galeri', Icon: ImageIcon },
   ];
 
   const isRouteActive = (linkPath: string) => {
@@ -156,6 +170,34 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           </motion.nav>
         )}
       </AnimatePresence>
+
+      {/* Navigasi bawah khusus mobile: target sentuh 56px, label selalu tampil,
+          zona bebas jempol, dan aman terhadap area gestur perangkat. */}
+      <nav
+        aria-label="Navigasi bawah seluler"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-brand-700 text-white lg:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="grid grid-cols-5">
+          {mobileNavItems.map(({ path, label, Icon }) => {
+            const active = isRouteActive(path);
+            return (
+              <AppLink
+                key={path}
+                to={path}
+                onNavigate={handleNav}
+                ariaCurrent={active ? 'page' : undefined}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-500 ${
+                  active ? 'text-gold-500' : 'text-white/85 active:bg-white/10'
+                }`}
+              >
+                <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+                {label}
+              </AppLink>
+            );
+          })}
+        </div>
+      </nav>
     </header>
   );
 };
