@@ -321,15 +321,19 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* CONDITIONAL TOP STRIP FOR OPEN SCHOLARSHIP */}
       {scholarshipActive && (
         <div className="bg-navy-900 text-paper py-2.5 px-4 sm:px-6 md:px-8">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gold-500">
-                Pengumuman Prioritas
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 text-[11px] lg:text-[13px]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-gold-500 sm:text-xs">
+                <span className="sm:hidden">Pengumuman</span>
+                <span className="hidden sm:inline">Pengumuman Prioritas</span>
               </span>
-              <span aria-hidden="true" className="text-white/40">
+              <span aria-hidden="true" className="hidden shrink-0 text-white/40 sm:inline">
                 ·
               </span>
-              <span className="font-medium text-white">
+              <span
+                className="min-w-0 truncate font-medium text-white"
+                title={`${scholarship.batchTitle} sedang dibuka hingga ${formatIndonesianDate(scholarship.endsAt)}`}
+              >
                 {scholarship.batchTitle} sedang dibuka hingga{' '}
                 <strong>{formatIndonesianDate(scholarship.endsAt)}</strong>
               </span>
@@ -337,9 +341,10 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={onOpenScholarshipModal}
-              className="text-gold-500 hover-link-underline font-semibold whitespace-nowrap shrink-0 text-left cursor-pointer"
+              className="shrink-0 cursor-pointer text-left font-semibold whitespace-nowrap text-gold-500 hover-link-underline"
             >
-              Lihat informasi pendaftaran →
+              <span className="hidden sm:inline">Lihat informasi pendaftaran →</span>
+              <span className="sm:hidden">Info →</span>
             </button>
           </div>
         </div>
