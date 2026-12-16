@@ -60,6 +60,7 @@ export const AboutPage: React.FC<{
   onNavigate: (path: string) => void;
 }> = ({ members, orgUnits, selectedUnitId, onSelectUnitId, onNavigate }) => {
   const [officerQuery, setOfficerQuery] = useState<string>('');
+  const [officerLimit, setOfficerLimit] = useState(12);
 
   const activeUnit =
     orgUnits.find((u) => u.id === selectedUnitId) || orgUnits[0];
@@ -245,6 +246,7 @@ export const AboutPage: React.FC<{
                 onClick={() => {
                   onSelectUnitId(unit.id);
                   setOfficerQuery('');
+                  setOfficerLimit(12);
                 }}
                 className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer hover-btn-glide ${
                   isSelected
@@ -296,7 +298,10 @@ export const AboutPage: React.FC<{
                 id="about-member-search"
                 type="search"
                 value={officerQuery}
-                onChange={(e) => setOfficerQuery(e.target.value)}
+                onChange={(e) => {
+                  setOfficerQuery(e.target.value);
+                  setOfficerLimit(12);
+                }}
                 placeholder="Cari nama, jabatan, divisi..."
                 className="w-full pl-9 pr-3 py-2 rounded-lg bg-white text-sm text-ink focus:outline-none"
               />
@@ -320,8 +325,9 @@ export const AboutPage: React.FC<{
               )}
             </Card>
           ) : (
+            <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-              {visibleOfficers.map((mem) => {
+              {visibleOfficers.slice(0, officerLimit).map((mem) => {
                 const unitBadgeLabel =
                   mem.scope === 'wilayah'
                     ? `Wilayah · ${
@@ -367,6 +373,15 @@ export const AboutPage: React.FC<{
                 );
               })}
             </div>
+            {visibleOfficers.length > officerLimit && (
+              <div className="text-center">
+                <Button variant="primary" onClick={() => setOfficerLimit((c) => c + 12)}>
+                  Tampilkan {Math.min(12, visibleOfficers.length - officerLimit)} Anggota Lagi (
+                  {visibleOfficers.length - officerLimit} tersisa)
+                </Button>
+              </div>
+            )}
+            </>
           )}
         </FadeInUp>
       </SectionBand>

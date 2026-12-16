@@ -461,55 +461,58 @@ export const Footer: React.FC<FooterProps> = ({
               (9 columns, 3 per komisariat aligned under its label). The
               Wilayah unit sits in the heading row. */}
           <div className="sm:col-span-2 lg:col-span-3 space-y-3">
+          <div className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-gold-500 font-sans text-center">
               Media Sosial & Email
             </h3>
-            {/* Semua ikon digabung dalam satu kelompok; tiap unit tetap
-                berlabel agar asal ikonnya jelas. */}
-            <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-4">
-              {wilayahUnit && (
-                <div className="flex flex-col items-center gap-1.5 text-center">
-                  <span className="text-xs font-semibold leading-snug text-white/80">
-                    GenBI Maluku
+            {wilayahUnit && (
+              <div className="space-y-1.5 text-center">
+                <span className="block text-xs font-semibold text-white/80">
+                  GenBI Maluku
+                </span>
+                {wilayahUnit.jargon && (
+                  <span className="block text-[11px] italic text-gold-500">
+                    &ldquo;{wilayahUnit.jargon}&rdquo;
                   </span>
-                  {wilayahUnit.jargon && (
-                    <span className="text-[11px] italic leading-snug text-gold-500">
-                      &ldquo;{wilayahUnit.jargon}&rdquo;
-                    </span>
+                )}
+                <div className="flex items-center justify-center gap-1.5">
+                  {wilayahUnit.socialChannels.map((ch) =>
+                    renderSocialIcon(wilayahUnit, ch, 'w-11 h-11')
                   )}
-                  <div className="flex gap-1.5">
-                    {wilayahUnit.socialChannels.map((ch) =>
-                      renderSocialIcon(wilayahUnit, ch, 'w-11 h-11')
-                    )}
-                  </div>
                 </div>
-              )}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <div className="grid grid-cols-3 gap-3">
               {komisariatUnits.map((unit) => (
-                <div key={unit.id} className="flex flex-col items-center gap-1.5 text-center">
-                  <span
-                    className="text-xs font-semibold leading-snug text-white/80"
+                <div key={unit.id} className="min-w-0">
+                  <p
+                    className="text-sm font-semibold leading-snug text-white/90"
                     title={unit.campus || unit.name}
                   >
                     {getShortUnitLabel(unit)}
-                  </span>
-                  <div className="flex gap-1.5">
-                    {unit.socialChannels.map((ch) =>
-                      renderSocialIcon(unit, ch, 'w-11 h-11')
-                    )}
-                  </div>
+                  </p>
                 </div>
               ))}
             </div>
+            <div className="grid grid-cols-9 gap-1.5 mt-2">
+              {komisariatUnits.flatMap((unit) =>
+                unit.socialChannels.map((ch) => renderSocialIcon(unit, ch, 'w-full h-11'))
+              )}
+            </div>
+          </div>
 
-            {channelNotice && (
-              <p
-                role="status"
-                aria-live="polite"
-                className="text-center text-[11px] text-white/70 leading-snug"
-              >
-                {channelNotice}
-              </p>
-            )}
+          {channelNotice && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-[11px] text-white/70 leading-snug"
+            >
+              {channelNotice}
+            </p>
+          )}
           </div>
         </div>
 

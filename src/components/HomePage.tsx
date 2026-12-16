@@ -1075,11 +1075,16 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            <div className="grid grid-cols-3 gap-4 sm:gap-8">
               {activeOrgUnits
                 .filter((u) => u.scope === 'komisariat')
-                .map((unit, idx, list) => {
+                .map((unit, idx) => {
                   const unitOfficers = filterOfficersByUnit(members, unit.id);
+                  const coordinator = unitOfficers.find(
+                    (m) =>
+                      m.divisionName === 'Pengurus Inti' &&
+                      m.role.toLowerCase() === 'koordinator komisariat'
+                  );
                   const accentByUnit: Record<string, string> = {
                     'unit-unpatti': '#671E2B',
                     'unit-ukim': '#0F766E',
@@ -1088,93 +1093,41 @@ export const HomePage: React.FC<HomePageProps> = ({
                   const accent = accentByUnit[unit.id] ?? '#671E2B';
 
                   return (
-                    <FadeInUp
-                      key={unit.id}
-                      delay={idx * 0.07}
-                      yOffset={20}
-                      className=""
-                    >
-                      <Card className="h-full overflow-hidden p-4 flex flex-col justify-between space-y-3 shadow-2xs hover-card-lift sm:p-6 sm:space-y-5">
+                    <FadeInUp key={unit.id} delay={idx * 0.07} yOffset={20}>
+                      <div className="text-center">
                         <div
                           aria-hidden="true"
-                          className="-mx-4 -mt-4 mb-1 h-1.5 sm:-mx-6 sm:-mt-6"
+                          className="mx-auto mb-3 h-1.5 w-10 rounded-full"
                           style={{ backgroundColor: accent }}
                         />
-                        <div className="space-y-4">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="space-y-1.5">
-                              <span className="inline-flex rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-brand-700 sm:text-xs">
-                                Periode {unit.period}
-                              </span>
-                              <h4 className="text-base font-bold text-ink leading-snug sm:text-xl">
-                                {unit.name}
-                              </h4>
-                              <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">
-                                {unit.description}
-                              </p>
-                            </div>
-                            <div
-                              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white sm:flex"
-                              style={{ backgroundColor: accent }}
-                            >
-                              <Building2 className="w-5 h-5" />
-                            </div>
-                          </div>
-
-                          <div className="pt-4 border-t border-line space-y-3">
-                            <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                              Pengurus Inti Komisariat
-                            </div>
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
-                              {KOMISARIAT_CORE_ROLES.map((roleTitle) => {
-                                const officer = unitOfficers.find(
-                                  (m) =>
-                                    m.divisionName === 'Pengurus Inti' &&
-                                    m.role.toLowerCase() === roleTitle.toLowerCase()
-                                );
-
-                                return (
-                                  <div
-                                    key={roleTitle}
-                                    className="flex w-full flex-col items-center gap-1.5 text-center text-sm sm:flex-row sm:items-center sm:gap-3 sm:text-left"
-                                  >
-                                    {officer ? (
-                                      <OfficerAvatar member={officer} size="sm" />
-                                    ) : (
-                                      <div
-                                        aria-hidden="true"
-                                        className="w-10 h-10 rounded-full bg-surface border border-line shrink-0"
-                                      />
-                                    )}
-                                    <div className="w-full min-w-0 flex-1 text-center sm:w-auto sm:text-left">
-                                      <div className="text-[11px] font-semibold leading-tight text-ink break-words sm:text-sm sm:truncate">
-                                        {officer ? officer.name : 'Menunggu pembaruan'}
-                                      </div>
-                                      <div className="mt-0.5 text-[11px] font-medium leading-snug text-teal-700 sm:text-xs">
-                                        {roleTitle}
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
+                        <div className="mx-auto max-w-[150px]">
+                          <OfficerPortraitFrame
+                            member={coordinator}
+                            roleFallback="Koordinator Komisariat"
+                          />
                         </div>
-
-                        <div className="pt-4 border-t border-line">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onSelectUnitTab(unit.id);
-                              onNavigate('/tentang#pengurus-komisariat');
-                            }}
-                            aria-label={`Lihat struktur lengkap ${unit.name}`}
-                            className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg bg-surface px-3 text-center text-xs font-semibold leading-snug text-teal-700 cursor-pointer hover:bg-line sm:min-h-0 sm:w-auto sm:justify-start sm:bg-transparent sm:px-0 sm:text-left sm:text-sm sm:hover:bg-transparent"
-                          >
-                            Lihat Struktur Lengkap →
-                          </button>
-                        </div>
-                      </Card>
+                        <h4 className="mt-3 text-sm font-bold leading-snug text-ink sm:text-base">
+                          {coordinator ? coordinator.name : 'Menunggu pembaruan'}
+                        </h4>
+                        <p className="mt-0.5 text-xs font-semibold text-teal-700 sm:text-sm">
+                          Koordinator Komisariat
+                        </p>
+                        <p className="mt-1 text-xs leading-snug text-ink-muted sm:text-sm">
+                          {unit.campus}
+                        </p>
+                        <p className="text-[11px] text-ink-muted">Periode {unit.period}</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectUnitTab(unit.id);
+                            onNavigate('/tentang#pengurus-komisariat');
+                          }}
+                          aria-label={`Lihat struktur lengkap ${unit.name}`}
+                          className="mt-2 inline-flex min-h-11 items-center justify-center text-xs font-semibold text-teal-700 hover-link-underline cursor-pointer sm:text-sm"
+                        >
+                          Struktur Lengkap →
+                        </button>
+                      </div>
                     </FadeInUp>
                   );
                 })}
