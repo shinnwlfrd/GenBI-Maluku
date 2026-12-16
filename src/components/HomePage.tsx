@@ -84,14 +84,6 @@ interface HomePageProps {
   onSelectUnitTab: (unitId: string) => void;
 }
 
-const WILAYAH_CORE_ROLES = [
-  'Ketua Umum',
-  'Wakil Ketua Umum',
-  'Sekretaris Umum',
-  'Bendahara Umum',
-  'Koordinator Media Wilayah',
-] as const;
-
 // Hero kiri ke kanan: Bendahara, Wakil, Ketua, Sekretaris, Koordinator (sesuai prototype Figma/FigCraft). Struktur organisasi di bawah tetap urutan jabatan.
 const HERO_CORE_ROLES = [
   'Bendahara Umum',
@@ -974,7 +966,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <SectionHeader
             align="center"
             eyebrow="Kepengurusan GenBI Maluku"
-            title="Pengurus Wilayah & Tiga Komisariat Kampus"
+            title="Tiga Komisariat Kampus GenBI Maluku"
             action={
               <AppLink
                 to="/tentang#pengurus-komisariat"
@@ -986,99 +978,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             }
           />
 
-          {/* PENGURUS INTI WILAYAH (5 KARTU POTRET HORIZONTAL) */}
-          {(() => {
-            const wilayahUnit = activeOrgUnits.find((u) => u.scope === 'wilayah');
-            if (!wilayahUnit) return null;
-            const wilayahOfficers = filterOfficersByUnit(members, wilayahUnit.id);
-
-            return (
-              <div className="hidden space-y-5 md:block" aria-labelledby="tingkat-1-wilayah-heading">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                  <div className="space-y-1 max-w-2xl">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">
-                      Pengurus Inti Wilayah · Periode {wilayahUnit.period}
-                    </div>
-                    <h3
-                      id="tingkat-1-wilayah-heading"
-                      className="text-xl sm:text-2xl font-bold text-ink"
-                    >
-                      {wilayahUnit.name}
-                    </h3>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectUnitTab(wilayahUnit.id);
-                      onNavigate('/tentang#pengurus-komisariat');
-                    }}
-                    aria-label={`Lihat struktur lengkap ${wilayahUnit.name}`}
-                    className="text-sm font-semibold text-teal-700 hover-link-underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 self-start md:self-auto"
-                  >
-                    Lihat Struktur Wilayah →
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5">
-                  {WILAYAH_CORE_ROLES.map((roleTitle, idx) => {
-                    const officer = wilayahOfficers.find(
-                      (m) =>
-                        m.divisionName === 'Pengurus Inti' &&
-                        m.role.toLowerCase() === roleTitle.toLowerCase()
-                    );
-
-                    return (
-                      <FadeInUp
-                        key={roleTitle}
-                        delay={idx * 0.05}
-                        yOffset={18}
-                      >
-                        <Card className="group h-full overflow-hidden flex flex-col shadow-2xs hover-card-lift">
-                          <OfficerPortraitFrame
-                            member={officer}
-                            roleFallback={roleTitle}
-                          />
-                          <div className="p-4 flex flex-col justify-between flex-1 space-y-1.5">
-                            <div className="space-y-1">
-                              <div className="text-xs font-semibold text-teal-700 leading-snug">
-                                {roleTitle}
-                              </div>
-                              <h4 className="text-sm sm:text-base font-bold text-ink leading-snug">
-                                {officer ? officer.name : 'Menunggu pembaruan'}
-                              </h4>
-                            </div>
-                            {officer && (
-                              <div className="text-xs text-ink-muted truncate pt-1">
-                                {officer.major}
-                              </div>
-                            )}
-                          </div>
-                        </Card>
-                      </FadeInUp>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
-
           {/* TIGA KOMISARIAT KAMPUS MITRA (2 KOLOM SEIMBANG DI TABLET, 3 KOLOM DI DESKTOP) */}
-          <FadeInUp
-            className="pt-2 space-y-5"
-            ariaLabelledBy="tingkat-2-komisariat-heading"
-          >
-            <div className="space-y-1 max-w-2xl">
-              <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">
-                Komisariat Kampus Mitra
-              </div>
-              <h3
-                id="tingkat-2-komisariat-heading"
-                className="text-xl sm:text-2xl font-bold text-ink"
-              >
-                Tiga Komisariat Kampus GenBI Maluku
-              </h3>
-            </div>
+          <FadeInUp className="pt-2 space-y-5">
 
             <div className="grid grid-cols-3 gap-4 sm:gap-8">
               {activeOrgUnits
