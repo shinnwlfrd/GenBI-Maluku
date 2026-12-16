@@ -60,9 +60,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
         <AppLink
           to="/"
           onNavigate={handleNav}
-          className="text-xl font-bold tracking-tight text-white font-display whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-xs"
+          className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-white font-display whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-xs"
         >
-          GenBI Maluku
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white p-1">
+            <img src="/logo-genbi.webp" alt="" aria-hidden="true" width={40} height={40} className="h-full w-full object-contain" />
+          </span>
+          <span>GenBI Maluku</span>
         </AppLink>
 
         {/* Zone 2: 5 Concise Single-Line Desktop Navigation Links */}
@@ -378,9 +381,12 @@ export const Footer: React.FC<FooterProps> = ({
             <AppLink
               to="/"
               onNavigate={handleLink}
-              className="inline-block text-xl font-bold tracking-tight text-white font-display hover:text-gold-500 transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="inline-flex items-center gap-3 text-xl font-bold tracking-tight text-white font-display hover:text-gold-500 transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
-              GenBI Maluku
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
+                <img src="/logo-genbi.webp" alt="" aria-hidden="true" width={48} height={48} className="h-full w-full object-contain" />
+              </span>
+              <span>GenBI Maluku</span>
             </AppLink>
             <p className="text-sm font-medium text-white/85 leading-relaxed">
               Generasi Baru Indonesia · Provinsi Maluku

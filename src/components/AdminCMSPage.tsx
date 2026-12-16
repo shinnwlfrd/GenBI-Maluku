@@ -704,8 +704,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           dan pintasan publik. Pada mobile, header atas di bawah ini yang dipakai. */}
       <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col bg-navy-900 p-5 text-white lg:flex">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-navy-900" aria-hidden="true">
-            <Users className="h-5 w-5" />
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1" aria-hidden="true">
+            <img src="/logo-genbi.webp" alt="" width={40} height={40} className="h-full w-full object-contain" />
           </span>
           <div className="min-w-0">
             <p className="font-bold leading-tight">GenBI Maluku</p>
@@ -769,8 +769,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       <header className="sticky top-0 z-40 bg-navy-900 text-white shadow-md lg:hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gold-500 text-navy-900 shrink-0" aria-hidden="true">
-              <Users className="w-5 h-5" />
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shrink-0" aria-hidden="true">
+              <img src="/logo-genbi.webp" alt="" width={40} height={40} className="h-full w-full object-contain" />
             </span>
             <div className="min-w-0">
               <p className="font-bold leading-tight truncate">GenBI Maluku</p>
