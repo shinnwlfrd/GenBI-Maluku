@@ -155,12 +155,8 @@ const MemberPhotoEditor: React.FC<{
   member: MemberOfficer;
   onSave: (memberId: string, photoUrl: string | undefined) => void;
 }> = ({ member, onSave }) => {
-  const [url, setUrl] = useState(
-    member.photoUrl?.startsWith('http') ? member.photoUrl : ''
-  );
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
-  const isDirty = url.trim() !== (member.photoUrl?.startsWith('http') ? member.photoUrl : '');
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -176,46 +172,19 @@ const MemberPhotoEditor: React.FC<{
 
   return (
     <div className="space-y-1.5">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSave(member.id, url.trim() || undefined);
-        }}
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        <label className="sr-only" htmlFor={`photo-${member.id}`}>
-          URL foto {member.name}
-        </label>
-        <input
-          id={`photo-${member.id}`}
-          type="url"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="URL foto, kosongkan = potret bawaan"
-          className="flex-1 min-w-40 px-2 py-1.5 min-h-11 rounded-lg border border-line bg-white text-xs text-ink"
-        />
-        <button
-          type="submit"
-          disabled={!isDirty}
-          className="px-2.5 py-1.5 min-h-11 rounded-lg bg-brand-700 text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer hover:bg-brand-800 shrink-0"
-        >
-          Simpan Foto
-        </button>
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="px-2.5 py-1.5 min-h-11 rounded-lg border border-brand-700 text-brand-700 text-xs font-semibold cursor-pointer hover:bg-brand-700/5 shrink-0"
+          className="min-h-11 shrink-0 cursor-pointer rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-800"
         >
           Unggah Foto
         </button>
         {member.photoUrl && (
           <button
             type="button"
-            onClick={() => {
-              setUrl('');
-              onSave(member.id, undefined);
-            }}
-            className="px-2.5 py-1.5 min-h-11 rounded-lg text-danger text-xs font-semibold cursor-pointer hover:underline shrink-0"
+            onClick={() => onSave(member.id, undefined)}
+            className="min-h-11 shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-danger hover:underline"
           >
             Hapus Foto
           </button>
@@ -228,7 +197,7 @@ const MemberPhotoEditor: React.FC<{
           className="sr-only"
           aria-label={`Unggah foto ${member.name}`}
         />
-      </form>
+      </div>
       {error && (
         <p role="alert" className="text-xs font-medium text-danger">
           {error}
@@ -285,6 +254,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
     postDraft.imageTheme ?? 'coastal'
   );
   const [newImageUrl, setNewImageUrl] = useState(postDraft.imageUrl ?? '');
+  const [beritaImageError, setBeritaImageError] = useState('');
+  const beritaImageRef = useRef<HTMLInputElement>(null);
   const [postFeedback, setPostFeedback] = useState('');
 
   // Bulk selection for the article list
@@ -333,6 +304,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   const [memBio, setMemBio] = useState('');
   const [memPortraitKey, setMemPortraitKey] = useState<OfficerPortraitKey>('ketua-pria');
   const [memPhotoUrl, setMemPhotoUrl] = useState('');
+  const [memPhotoError, setMemPhotoError] = useState('');
+  const memPhotoRef = useRef<HTMLInputElement>(null);
   const [memFeedback, setMemFeedback] = useState('');
   const [memberSearch, setMemberSearch] = useState('');
 
@@ -1310,15 +1283,52 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                     <option value="leadership">Rapat & Diskusi BI Corner</option>
                   </select>
                 </Field>
-                <Field id="new-post-image-url" label="URL Gambar Khusus (Opsional)">
-                  <input
-                    id="new-post-image-url"
-                    type="url"
-                    value={newImageUrl}
-                    onChange={(e) => setNewImageUrl(e.target.value)}
-                    placeholder="https://contoh.com/nama-foto.jpg"
-                    className="w-full px-3 py-2 rounded-lg border border-line text-xs text-ink"
-                  />
+                <Field id="new-post-image-url" label="Gambar Khusus (Opsional)">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => beritaImageRef.current?.click()}
+                      className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-navy-900 px-3 text-xs font-semibold text-navy-900 hover:bg-navy-100"
+                    >
+                      Unggah Gambar
+                    </button>
+                    <span className="text-xs text-ink-muted">
+                      {newImageUrl ? 'Gambar terpilih' : 'Belum ada gambar terpilih'}
+                    </span>
+                    {newImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setNewImageUrl('')}
+                        className="min-h-11 cursor-pointer px-2 text-xs font-semibold text-danger hover:underline"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                    <input
+                      ref={beritaImageRef}
+                      id="new-post-image-url"
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      aria-label="Unggah gambar khusus berita"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        try {
+                          setBeritaImageError('');
+                          setNewImageUrl(await downscalePhoto(file));
+                        } catch {
+                          setBeritaImageError('Gagal membaca berkas gambar.');
+                        }
+                      }}
+                    />
+                  </div>
+                  {beritaImageError && (
+                    <p role="alert" className="mt-1 text-xs font-medium text-danger">
+                      {beritaImageError}
+                    </p>
+                  )}
                 </Field>
               </div>
 
@@ -1681,15 +1691,52 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                     <option value="koord-pria">Potret Batik Pria (Kacamata)</option>
                   </select>
                 </Field>
-                <Field id="mem-photo-url" label="URL Foto Profil (Opsional)">
-                  <input
-                    id="mem-photo-url"
-                    type="url"
-                    value={memPhotoUrl}
-                    onChange={(e) => setMemPhotoUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-lg border border-line text-xs"
-                  />
+                <Field id="mem-photo-url" label="Foto Profil (Opsional)">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => memPhotoRef.current?.click()}
+                      className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-navy-900 px-3 text-xs font-semibold text-navy-900 hover:bg-navy-100"
+                    >
+                      Unggah Foto
+                    </button>
+                    <span className="text-xs text-ink-muted">
+                      {memPhotoUrl ? 'Foto terpilih' : 'Belum ada foto terpilih'}
+                    </span>
+                    {memPhotoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setMemPhotoUrl('')}
+                        className="min-h-11 cursor-pointer px-2 text-xs font-semibold text-danger hover:underline"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                    <input
+                      ref={memPhotoRef}
+                      id="mem-photo-url"
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      aria-label="Unggah foto profil anggota baru"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        try {
+                          setMemPhotoError('');
+                          setMemPhotoUrl(await downscalePhoto(file));
+                        } catch {
+                          setMemPhotoError('Gagal membaca berkas gambar.');
+                        }
+                      }}
+                    />
+                  </div>
+                  {memPhotoError && (
+                    <p role="alert" className="mt-1 text-xs font-medium text-danger">
+                      {memPhotoError}
+                    </p>
+                  )}
                 </Field>
               </div>
               <Button type="submit" variant="primary" className="w-full">
