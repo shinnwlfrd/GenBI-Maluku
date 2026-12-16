@@ -1181,7 +1181,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           )}
         </SectionBand>
 
-        {/* 8. CALL TO ACTION: BANTUAN PENDIDIKAN BI — Kartu Biru Tua (#1B2A4A) di Dalam Section Krem Lembut (bg-surface) */}
+        {/* 8. CALL TO ACTION: BANTUAN PENDIDIKAN BI — Kartu Biru Tua (#01378F) di Dalam Section Krem Lembut (bg-surface) */}
         <SectionBand
           variant="surface"
           id="bantuan-pendidikan"

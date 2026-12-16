@@ -68,19 +68,19 @@ function createSvgBlurDataUrl(
 }
 
 export const DEFAULT_BLUR_DATA_URL = createSvgBlurDataUrl(
-  '#1B2A4A',
-  '#7A1F2B',
-  '#0B6B74',
+  '#01378F',
+  '#C00000',
+  '#0040A0',
   '#D4A017'
 );
 
 export const THEME_BLUR_PLACEHOLDER_BY_THEME: Record<VisualTheme, string> = {
-  coastal: createSvgBlurDataUrl('#1B2A4A', '#0B6B74', '#7A1F2B', '#D4A017'),
-  qris: createSvgBlurDataUrl('#7A1F2B', '#5E1620', '#D4A017', '#F1EDE6'),
-  mangrove: createSvgBlurDataUrl('#0B6B74', '#1B2A4A', '#0E7C86', '#E3F4F6'),
-  scholarship: createSvgBlurDataUrl('#1B2A4A', '#7A1F2B', '#253861', '#D4A017'),
-  cultural: createSvgBlurDataUrl('#5E1620', '#7A1F2B', '#1B2A4A', '#D4A017'),
-  leadership: createSvgBlurDataUrl('#1B2A4A', '#253861', '#7A1F2B', '#F1EDE6'),
+  coastal: createSvgBlurDataUrl('#01378F', '#0040A0', '#C00000', '#D4A017'),
+  qris: createSvgBlurDataUrl('#C00000', '#9E0000', '#D4A017', '#F1EDE6'),
+  mangrove: createSvgBlurDataUrl('#0040A0', '#01378F', '#0040A0', '#E3EBFA'),
+  scholarship: createSvgBlurDataUrl('#01378F', '#C00000', '#0040A0', '#D4A017'),
+  cultural: createSvgBlurDataUrl('#9E0000', '#C00000', '#01378F', '#D4A017'),
+  leadership: createSvgBlurDataUrl('#01378F', '#0040A0', '#C00000', '#F1EDE6'),
 };
 
 export function getThemeBlurDataUrl(theme?: VisualTheme): string {

@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-700: #7A1F2B;
-  --color-brand-800: #5E1620;
-  --color-brand-100: #F6E6E8;
-  --color-navy-900: #1B2A4A;
-  --color-navy-800: #253861;
-  --color-navy-100: #E8EEF8;
+  /* Warna utama mengikuti logo GenBI: biru dominan (#01378F) dan merah aksen
+     (#C00000 untuk teks/latar yang terbaca). Emas dipertahankan hanya sebagai
+     penanda fokus dan sorotan kecil karena kontrasnya pada biru/merah. */
+  --color-brand-700: #C00000;
+  --color-brand-800: #9E0000;
+  --color-brand-100: #FDECEC;
+  --color-navy-900: #01378F;
+  --color-navy-800: #0040A0;
+  --color-navy-100: #E3EBFA;
   --color-gold-500: #D4A017;
   --color-gold-600: #B98B12;
   --color-gold-800: #8F6806;
   --color-gold-100: #FDF4DC;
-  --color-teal-600: #0E7C86;
-  --color-teal-700: #0B6B74;
-  --color-teal-100: #E3F4F6;
+  --color-teal-600: #0040A0;
+  --color-teal-700: #01378F;
+  --color-teal-100: #E3EBFA;
   --color-paper: #FAF8F5;
   --color-surface: #F1EDE6;
   --color-line: #E0DACD;

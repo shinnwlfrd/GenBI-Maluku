@@ -317,7 +317,7 @@ export const BadgeKategori: React.FC<{ category: CategoryBadge | string }> = ({
   category,
 }) => {
   const styles: Record<string, string> = {
-    Pendidikan: 'bg-teal-100 text-teal-700', // #0B6B74 on #E3F4F6 -> 5.50:1
+    Pendidikan: 'bg-teal-100 text-teal-700', // #0040A0 on #E3EBFA -> 5.50:1
     Kewirausahaan: 'bg-gold-100 text-gold-800', // #8F6806 on #FDF4DC -> 4.92:1
     'Kreativitas dan Seni': 'bg-brand-100 text-brand-700',
     Kominfo: 'bg-navy-100 text-navy-900',
@@ -544,18 +544,18 @@ export const ThematicVisualCard: React.FC<{
       case 'coastal':
         return (
           <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-            <rect width="600" height="360" fill="#1B2A4A" />
+            <rect width="600" height="360" fill="#01378F" />
             <circle cx="460" cy="95" r="46" fill="#D4A017" fillOpacity="0.25" />
-            <path d="M0 235 Q160 185 330 225 T600 205 L600 360 L0 360 Z" fill="#0B6B74" fillOpacity="0.7" />
-            <path d="M135 235 L255 160 L375 235 Z" fill="#7A1F2B" />
+            <path d="M0 235 Q160 185 330 225 T600 205 L600 360 L0 360 Z" fill="#0040A0" fillOpacity="0.7" />
+            <path d="M135 235 L255 160 L375 235 Z" fill="#C00000" />
             <path d="M0 280 Q190 255 370 280 T600 270 L600 360 L0 360 Z" fill="#13203B" />
           </svg>
         );
       case 'qris':
         return (
           <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-            <rect width="600" height="360" fill="#7A1F2B" />
-            <circle cx="150" cy="170" r="95" fill="#5E1620" />
+            <rect width="600" height="360" fill="#C00000" />
+            <circle cx="150" cy="170" r="95" fill="#9E0000" />
             <rect x="350" y="65" width="160" height="210" rx="16" fill="#FAF8F5" fillOpacity="0.12" stroke="#D4A017" strokeWidth="2" />
             <rect x="378" y="95" width="44" height="44" rx="6" stroke="#FAF8F5" strokeWidth="4" fill="none" />
             <rect x="438" y="95" width="44" height="44" rx="6" stroke="#FAF8F5" strokeWidth="4" fill="none" />
@@ -566,24 +566,24 @@ export const ThematicVisualCard: React.FC<{
       case 'mangrove':
         return (
           <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-            <rect width="600" height="360" fill="#0B6B74" />
+            <rect width="600" height="360" fill="#0040A0" />
             <circle cx="465" cy="105" r="55" fill="#FAF8F5" fillOpacity="0.16" />
             <path d="M90 265 Q195 180 300 265 T510 245" stroke="#FAF8F5" strokeOpacity="0.4" strokeWidth="5" fill="none" />
-            <path d="M0 270 Q200 245 400 270 T600 260 L600 360 L0 360 Z" fill="#1B2A4A" />
+            <path d="M0 270 Q200 245 400 270 T600 260 L600 360 L0 360 Z" fill="#01378F" />
           </svg>
         );
       case 'scholarship':
         return (
           <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-            <rect width="600" height="360" fill="#1B2A4A" />
-            <polygon points="300,75 435,135 300,195 165,135" fill="#7A1F2B" stroke="#D4A017" strokeWidth="2.5" />
+            <rect width="600" height="360" fill="#01378F" />
+            <polygon points="300,75 435,135 300,195 165,135" fill="#C00000" stroke="#D4A017" strokeWidth="2.5" />
             <path d="M220 165 L220 230 Q300 265 380 230 L380 165" fill="none" stroke="#FAF8F5" strokeWidth="3.5" />
           </svg>
         );
       case 'cultural':
         return (
           <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-            <rect width="600" height="360" fill="#5E1620" />
+            <rect width="600" height="360" fill="#9E0000" />
             <circle cx="300" cy="180" r="95" stroke="#D4A017" strokeWidth="3" fill="none" strokeOpacity="0.65" />
             <circle cx="300" cy="180" r="52" fill="#D4A017" fillOpacity="0.25" />
           </svg>
@@ -591,9 +591,9 @@ export const ThematicVisualCard: React.FC<{
       default:
         return (
           <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-            <rect width="600" height="360" fill="#1B2A4A" />
+            <rect width="600" height="360" fill="#01378F" />
             <circle cx="300" cy="175" r="82" stroke="#D4A017" strokeWidth="2.5" fill="none" />
-            <circle cx="300" cy="175" r="44" fill="#7A1F2B" />
+            <circle cx="300" cy="175" r="44" fill="#C00000" />
           </svg>
         );
     }

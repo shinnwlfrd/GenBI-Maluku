@@ -24,32 +24,32 @@ const GalleryFallbackArt: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
     case 'coastal':
       return (
         <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-          <rect width="600" height="360" fill="#1B2A4A" />
+          <rect width="600" height="360" fill="#01378F" />
           <circle cx="460" cy="95" r="46" fill="#D4A017" fillOpacity="0.25" />
-          <path d="M0 235 Q160 185 330 225 T600 205 L600 360 L0 360 Z" fill="#0B6B74" fillOpacity="0.7" />
-          <path d="M135 235 L255 160 L375 235 Z" fill="#7A1F2B" />
+          <path d="M0 235 Q160 185 330 225 T600 205 L600 360 L0 360 Z" fill="#0040A0" fillOpacity="0.7" />
+          <path d="M135 235 L255 160 L375 235 Z" fill="#C00000" />
         </svg>
       );
     case 'qris':
       return (
         <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-          <rect width="600" height="360" fill="#7A1F2B" />
-          <circle cx="150" cy="170" r="95" fill="#5E1620" />
+          <rect width="600" height="360" fill="#C00000" />
+          <circle cx="150" cy="170" r="95" fill="#9E0000" />
           <rect x="350" y="65" width="160" height="210" rx="16" fill="#FAF8F5" fillOpacity="0.12" stroke="#D4A017" strokeWidth="2" />
         </svg>
       );
     case 'mangrove':
       return (
         <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-          <rect width="600" height="360" fill="#0B6B74" />
+          <rect width="600" height="360" fill="#0040A0" />
           <circle cx="465" cy="105" r="55" fill="#FAF8F5" fillOpacity="0.16" />
-          <path d="M0 270 Q200 245 400 270 T600 260 L600 360 L0 360 Z" fill="#1B2A4A" />
+          <path d="M0 270 Q200 245 400 270 T600 260 L600 360 L0 360 Z" fill="#01378F" />
         </svg>
       );
     case 'cultural':
       return (
         <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-          <rect width="600" height="360" fill="#5E1620" />
+          <rect width="600" height="360" fill="#9E0000" />
           <circle cx="300" cy="180" r="95" stroke="#D4A017" strokeWidth="3" fill="none" strokeOpacity="0.65" />
           <circle cx="300" cy="180" r="52" fill="#D4A017" fillOpacity="0.25" />
         </svg>
@@ -57,9 +57,9 @@ const GalleryFallbackArt: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
     default:
       return (
         <svg viewBox="0 0 600 360" className="w-full h-full object-cover" aria-hidden="true">
-          <rect width="600" height="360" fill="#1B2A4A" />
+          <rect width="600" height="360" fill="#01378F" />
           <circle cx="300" cy="175" r="82" stroke="#D4A017" strokeWidth="2.5" fill="none" />
-          <circle cx="300" cy="175" r="44" fill="#7A1F2B" />
+          <circle cx="300" cy="175" r="44" fill="#C00000" />
         </svg>
       );
   }

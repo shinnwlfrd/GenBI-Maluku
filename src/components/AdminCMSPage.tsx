@@ -1067,7 +1067,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                       filteredPosts.every((p) => selectedPostIds.includes(p.id))
                     }
                     onChange={handleSelectAllFiltered}
-                    className="w-5 h-5 accent-[#7A1F2B] cursor-pointer"
+                    className="w-5 h-5 accent-[#C00000] cursor-pointer"
                   />
                   Pilih semua hasil filter
                 </label>
@@ -1137,7 +1137,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                           type="checkbox"
                           checked={selectedPostIds.includes(post.id)}
                           onChange={() => togglePostSelection(post.id)}
-                          className="w-5 h-5 accent-[#7A1F2B] cursor-pointer"
+                          className="w-5 h-5 accent-[#C00000] cursor-pointer"
                         />
                       </label>
                     )}

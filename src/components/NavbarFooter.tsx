@@ -83,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                 ariaCurrent={active ? 'page' : undefined}
                 className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:rounded-full after:origin-left after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   active
-                    ? 'text-white font-semibold after:bg-gold-500 after:scale-x-100'
+                    ? 'text-white font-semibold after:bg-white after:scale-x-100'
                     : 'text-white/85 hover:text-white after:bg-white/60 after:scale-x-0 hover:after:scale-x-100'
                 }`}
               >
@@ -98,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           <AppLink
             to="/#bantuan-pendidikan"
             onNavigate={handleNav}
-            className="px-4 py-2 rounded-lg text-xs font-semibold bg-gold-500 text-ink hover:bg-gold-600 hover-btn-glide shadow-2xs hover:shadow-sm whitespace-nowrap shrink-0"
+            className="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-brand-700 hover:bg-brand-100 hover-btn-glide shadow-2xs hover:shadow-sm whitespace-nowrap shrink-0"
           >
             Info Bantuan Pendidikan
           </AppLink>
@@ -191,7 +191,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                 onNavigate={handleNav}
                 ariaCurrent={active ? 'page' : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-500 ${
-                  active ? 'text-gold-500' : 'text-white/85 active:bg-white/10'
+                  active
+                    ? 'bg-white/10 font-bold text-white shadow-[inset_0_2px_0_0_#D4A017]'
+                    : 'text-white/85 active:bg-white/10'
                 }`}
               >
                 <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
