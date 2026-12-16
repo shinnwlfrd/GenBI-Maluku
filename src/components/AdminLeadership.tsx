@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { MemberOfficer } from '../types';
 import { memberGroupLabel, resolveMemberAssignment, type CmsDocument } from '../utils/adminManagement';
+import { downscalePhoto, isSupportedPhotoFile } from '../utils/imageUpload';
 import { Button, Card, Field } from './DesignSystemUI';
 
 interface AdminLeadershipProps {
@@ -27,17 +28,16 @@ export const AdminLeadership: React.FC<AdminLeadershipProps> = ({ document, onCh
   const [activating, setActivating] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
-  const readerRef = useRef<FileReader | null>(null);
+  const uploadRef = useRef(0);
   const locked = busy || activating;
   const member = editing && editing !== 'new' ? editing : undefined;
   const canSaveMember = editing === 'new' ? canCreate : canEdit;
   const unit = document.orgUnits.find(item => item.id === unitId);
 
-  useEffect(() => () => { readerRef.current?.abort(); }, []);
+  useEffect(() => () => { uploadRef.current += 1; }, []);
 
   const closeEditor = () => {
-    readerRef.current?.abort();
-    readerRef.current = null;
+    uploadRef.current += 1;
     setReadingPhoto(false);
     setEditing(null);
     setError('');
@@ -73,8 +73,7 @@ export const AdminLeadership: React.FC<AdminLeadershipProps> = ({ document, onCh
   };
   const beginEdit = (next: MemberOfficer | 'new') => {
     if (!(next === 'new' ? canCreate : canEdit) || locked) return;
-    readerRef.current?.abort();
-    readerRef.current = null;
+    uploadRef.current += 1;
     setReadingPhoto(false);
     setEditing(next);
     setUnitId(next === 'new' ? document.orgUnits.find(item => item.active)?.id ?? '' : next.unitId);
@@ -84,39 +83,29 @@ export const AdminLeadership: React.FC<AdminLeadershipProps> = ({ document, onCh
     setError('');
     setFeedback('');
   };
-  const uploadPhoto = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const uploadPhoto = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file || !editing || !canSaveMember || locked) return;
-    readerRef.current?.abort();
-    readerRef.current = null;
+    uploadRef.current += 1;
+    const token = uploadRef.current;
     setReadingPhoto(false);
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 500 * 1024) {
-      setError('Pilih foto PNG, JPEG, atau WebP berukuran maksimal 500 KB.');
+    if (!isSupportedPhotoFile(file)) {
+      setError('Pilih foto PNG, JPEG, atau WebP berukuran maksimal 10 MB.');
       return;
     }
-    const reader = new FileReader();
-    readerRef.current = reader;
     setReadingPhoto(true);
     setError('');
-    reader.onload = () => {
-      if (readerRef.current !== reader) return;
-      if (typeof reader.result !== 'string') {
-        setError('Berkas foto tidak dapat dibaca.');
-      } else {
-        setPhotoUrl(reader.result);
-        setFeedback('Foto selesai dibaca. Persetujuan publikasi tetap harus diperiksa.');
-      }
-      setReadingPhoto(false);
-      readerRef.current = null;
-    };
-    reader.onerror = () => {
-      if (readerRef.current !== reader) return;
-      setError('Foto gagal dibaca. Pilih ulang berkas foto.');
-      setReadingPhoto(false);
-      readerRef.current = null;
-    };
-    reader.readAsDataURL(file);
+    try {
+      const nextPhoto = await downscalePhoto(file);
+      if (uploadRef.current !== token) return;
+      setPhotoUrl(nextPhoto);
+      setFeedback('Foto selesai diproses. Persetujuan publikasi tetap harus diperiksa.');
+    } catch {
+      if (uploadRef.current === token) setError('Foto gagal dibaca. Pilih ulang berkas foto.');
+    } finally {
+      if (uploadRef.current === token) setReadingPhoto(false);
+    }
   };
   const saveMember = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -295,7 +284,7 @@ export const AdminLeadership: React.FC<AdminLeadershipProps> = ({ document, onCh
               <input type="checkbox" checked={photoConsent} onChange={event => setPhotoConsent(event.target.checked)} className="h-5 w-5 shrink-0 cursor-pointer" />
               Pengurus sudah menyetujui publikasi foto di situs dan arsip publik.
             </label>
-            <Field id="leadership-photo" label="Unggah foto" hint="PNG, JPEG, atau WebP, maksimal 500 KB. Tidak ada foto bawaan.">
+            <Field id="leadership-photo" label="Unggah foto" hint="PNG, JPEG, atau WebP, maksimal 10 MB. Foto diperkecil otomatis; tidak ada foto bawaan.">
               <input id="leadership-photo" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadPhoto} disabled={readingPhoto}
                 className={`${control} cursor-pointer file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-navy-900 file:px-3 file:py-1 file:text-white`} />
             </Field>

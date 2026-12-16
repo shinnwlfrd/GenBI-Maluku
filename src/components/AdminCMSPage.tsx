@@ -39,6 +39,7 @@ import {
   SectionBand,
 } from './DesignSystemUI';
 import { getPostImageUrl, getThemeBlurDataUrl } from '../utils/mediaRegistry';
+import { downscalePhoto, isSupportedPhotoFile } from '../utils/imageUpload';
 import {
   canRolePublish,
   canRoleManageDivisions,
@@ -145,31 +146,6 @@ function loadPostDraft(key = POST_DRAFT_KEY): PostDraft {
   }
 }
 
-const downscalePhoto = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, 640 / Math.max(img.width, img.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(img.width * scale));
-      canvas.height = Math.max(1, Math.round(img.height * scale));
-      const ctx = canvas.getContext('2d');
-      URL.revokeObjectURL(objectUrl);
-      if (!ctx) {
-        reject(new Error('Canvas tidak tersedia'));
-        return;
-      }
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL('image/jpeg', 0.82));
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error('Gambar tidak terbaca'));
-    };
-    img.src = objectUrl;
-  });
-
 const MemberPhotoEditor: React.FC<{
   member: MemberOfficer;
   onSave: (memberId: string, photoUrl: string | undefined) => void;
@@ -181,6 +157,10 @@ const MemberPhotoEditor: React.FC<{
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isSupportedPhotoFile(file)) {
+      setError('Pilih foto PNG, JPEG, atau WebP berukuran maksimal 10 MB.');
+      return;
+    }
     try {
       setError('');
       onSave(member.id, await downscalePhoto(file));
@@ -211,12 +191,17 @@ const MemberPhotoEditor: React.FC<{
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp"
           onChange={handleUpload}
           className="sr-only"
           aria-label={`Unggah foto ${member.name}`}
         />
       </div>
+      {member.photoUrl && !member.photoConsent && (
+        <p className="text-xs font-medium text-ink-muted">
+          Foto tersimpan, tetapi belum ditampilkan karena persetujuan publikasi belum aktif.
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-xs font-medium text-danger">
           {error}

@@ -10,6 +10,7 @@
 - Draf kepengurusan dimulai dengan periode dan susunan kosong. Master, konten, akun, dan media kegiatan tidak disalin ulang atau dihapus.
 - Aktivasi memeriksa draf di server, mengarsipkan susunan lama per periode, membuat album kategori **Arsip Kepengurusan**, dan mengganti susunan aktif dalam satu penyimpanan bersyarat.
 - Arsip menyimpan salinan data anggota. Galeri publik hanya menampilkan foto dengan persetujuan, atau inisial ketika foto tidak tersedia.
+- Unggah foto pengurus menerima PNG, JPEG, atau WebP maksimal 10 MB, diperkecil ke sisi terpanjang 640 px, dan disimpan sebagai WebP agar transparansi PNG tetap terjaga. Foto tanpa persetujuan publikasi tetap tersimpan di panel, tetapi tidak ditampilkan ke publik.
 
 ## Persiapan rilis
 
@@ -58,6 +59,7 @@ Alur yang diperiksa:
 - Konflik simpan mempertahankan draf; aktivasi dan jumlah anggota arsip tetap utuh.
 - Galeri arsip publik membuka dan menutup lightbox.
 - Anggota baru tanpa unggahan foto menggunakan inisial, bukan foto orang lain.
+- Unggah foto PNG transparan dari panel pengurus aktif dan draf kepengurusan tersimpan sebagai WebP dengan transparansi tetap utuh.
 - Layout pada lebar 375, 812, dan 1440 piksel.
 - Divisi kosong menonaktifkan formulir program dengan petunjuk pemulihan.
 
