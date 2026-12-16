@@ -96,12 +96,15 @@ export function getThemeBlurDataUrl(theme?: VisualTheme): string {
 // seed data assigns that key to him; other officers sharing the key reuse it
 // (same shared-portrait behavior as before). Replace with real photos before
 // any public launch: set each member's photoUrl in the admin panel instead.
+// Potret anggota memakai berkas lokal terkompresi (480px WebP, public/officers/)
+// yang dibuat dari master PNG di src/assets/images/mk/ agar daftar panjang
+// anggota tetap ringan; resolveMedia melewatkan path berawalan '/'.
 export const OFFICER_PORTRAIT_BY_KEY: Record<OfficerPortraitKey, string> = {
-  'ketua-pria': resolveMedia('pengurus_ketua_pria_mk_biref.png'),
-  'sekretaris-wanita': resolveMedia('pengurus_sekretaris_wanita_mk_biref.png'),
-  'bendahara-hijab': resolveMedia('pengurus_bendahara_hijab_mk_biref.png'),
-  'koord-wanita': resolveMedia('pengurus_koord_wanita_mk_biref.png'),
-  'koord-pria': resolveMedia('pengurus_wakil_pria_mk_soft.png'),
+  'ketua-pria': resolveMedia('/officers/ketua-pria.webp'),
+  'sekretaris-wanita': resolveMedia('/officers/sekretaris-wanita.webp'),
+  'bendahara-hijab': resolveMedia('/officers/bendahara-hijab.webp'),
+  'koord-wanita': resolveMedia('/officers/koord-wanita.webp'),
+  'koord-pria': resolveMedia('/officers/koord-pria.webp'),
 };
 
 export const PARTNER_LOGO_BY_KEY: Record<PartnerLogoKey, string> = {

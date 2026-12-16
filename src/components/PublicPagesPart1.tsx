@@ -70,6 +70,30 @@ export const AboutPage: React.FC<{
     officerQuery
   );
 
+  const renderUnitTab = (unit: OrganizationUnit) => {
+    const isSelected = unit.id === activeUnit.id;
+    return (
+      <button
+        key={unit.id}
+        type="button"
+        role="tab"
+        aria-selected={isSelected}
+        onClick={() => {
+          onSelectUnitId(unit.id);
+          setOfficerQuery('');
+          setOfficerLimit(12);
+        }}
+        className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold shrink-0 cursor-pointer hover-btn-glide sm:text-sm ${
+          isSelected
+            ? 'bg-brand-700 text-white shadow-2xs'
+            : 'bg-surface text-ink hover:bg-line/70'
+        }`}
+      >
+        {unit.scope === 'wilayah' ? 'GenBI Maluku (Wilayah)' : unit.campus || unit.name}
+      </button>
+    );
+  };
+
   return (
     <div>
       {/* 1. HEADER — DESAIN B (Krem Lembut / bg-surface) */}
@@ -229,67 +253,24 @@ export const AboutPage: React.FC<{
           </h2>
         </div>
 
-        {/* Two-Tier Unit Selector Tabs */}
-        <div
-          role="tablist"
-          aria-label="Pilih Unit Organisasi Wilayah atau Komisariat"
-          className="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-surface border border-line"
-        >
-          {orgUnits.map((unit) => {
-            const isSelected = unit.id === activeUnit.id;
-            return (
-              <button
-                key={unit.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => {
-                  onSelectUnitId(unit.id);
-                  setOfficerQuery('');
-                  setOfficerLimit(12);
-                }}
-                className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer hover-btn-glide ${
-                  isSelected
-                    ? 'bg-brand-700 text-white shadow-2xs'
-                    : 'text-ink hover:bg-line/70'
-                }`}
-              >
-                {unit.scope === 'wilayah'
-                  ? 'GenBI Maluku (Wilayah)'
-                  : unit.campus || unit.name}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Unit Information Header + Officers Grid with Smooth Editorial Switch */}
-        <FadeInUp key={activeUnit.id} animateOnMount yOffset={10} className="space-y-6">
-          <div className="p-6 rounded-xl bg-navy-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-gold-500">
-                {activeUnit.scope === 'wilayah'
-                  ? 'Tingkat Provinsi / Wilayah'
-                  : 'Tingkat Komisariat Kampus · Induk: GenBI Maluku'}
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold">{activeUnit.name}</h3>
-              <p className="text-sm text-white/80">
-                Periode Aktif: <strong>{activeUnit.period}</strong> · Kanal Resmi:{' '}
-                {activeUnit.verifiedHandleUrl ? (
-                  <a
-                    href={activeUnit.verifiedHandleUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gold-500 underline"
-                  >
-                    {activeUnit.publicContactHandle}
-                  </a>
-                ) : (
-                  <span className="text-white/75">{activeUnit.publicContactHandle}</span>
-                )}
-              </p>
+        {/* Filter dua baris: baris 1 Wilayah, baris 2 Komisariat + search bar. */}
+        <div className="space-y-2">
+          <div
+            role="tablist"
+            aria-label="Pilih unit wilayah"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {orgUnits.filter((u) => u.scope === 'wilayah').map(renderUnitTab)}
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div
+              role="tablist"
+              aria-label="Pilih komisariat"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {orgUnits.filter((u) => u.scope === 'komisariat').map(renderUnitTab)}
             </div>
-
-            <div className="relative w-full md:w-72">
+            <div className="relative w-full sm:ml-auto sm:w-72">
               <label htmlFor="about-member-search" className="sr-only">
                 Cari pengurus pada unit ini
               </label>
@@ -303,9 +284,16 @@ export const AboutPage: React.FC<{
                   setOfficerLimit(12);
                 }}
                 placeholder="Cari nama, jabatan, divisi..."
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-white text-sm text-ink focus:outline-none"
+                className="w-full min-h-11 pl-9 pr-3 py-2 rounded-lg bg-white border border-line text-sm text-ink focus:outline-none focus:border-brand-700"
               />
             </div>
+          </div>
+        </div>
+
+        {/* Selected Unit Information Header + Officers Grid with Smooth Editorial Switch */}
+        <FadeInUp key={activeUnit.id} animateOnMount yOffset={10} className="space-y-6">
+          <div className="rounded-xl bg-navy-900 p-5 text-white sm:p-6">
+            <h3 className="text-xl font-bold sm:text-2xl">{activeUnit.name}</h3>
           </div>
 
           {/* Officers Cards Grid */}
@@ -313,11 +301,6 @@ export const AboutPage: React.FC<{
             <Card className="p-12 text-center space-y-3">
               <Building2 className="w-8 h-8 text-brand-700 mx-auto" />
               <h4 className="text-lg font-bold text-ink">Struktur akan diperbarui</h4>
-              <p className="text-sm text-ink-muted max-w-md mx-auto">
-                {officerQuery
-                  ? 'Tidak ada nama pengurus pada unit ini yang cocok dengan pencarian Anda.'
-                  : 'Data kepengurusan untuk unit atau periode ini sedang dalam proses verifikasi persetujuan publikasi.'}
-              </p>
               {officerQuery && (
                 <Button variant="ghost" onClick={() => setOfficerQuery('')}>
                   Tampilkan Semua Pengurus Unit Ini
@@ -359,7 +342,6 @@ export const AboutPage: React.FC<{
                         </div>
                       </div>
 
-                      <p className="text-sm text-ink-muted leading-relaxed">{mem.bio}</p>
                     </div>
 
                     <div className="pt-3 border-t border-line text-xs text-ink-muted flex items-center justify-between gap-2">
