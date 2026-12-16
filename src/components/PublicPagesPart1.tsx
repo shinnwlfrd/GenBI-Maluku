@@ -60,7 +60,7 @@ export const AboutPage: React.FC<{
   onNavigate: (path: string) => void;
 }> = ({ members, orgUnits, selectedUnitId, onSelectUnitId, onNavigate }) => {
   const [officerQuery, setOfficerQuery] = useState<string>('');
-  const [officerLimit, setOfficerLimit] = useState(12);
+  const [groupLimits, setGroupLimits] = useState<Record<string, number>>({});
 
   const activeUnit =
     orgUnits.find((u) => u.id === selectedUnitId) || orgUnits[0];
@@ -69,6 +69,19 @@ export const AboutPage: React.FC<{
     activeUnit.id,
     officerQuery
   );
+
+  const officerGroups = [
+    {
+      title: 'Pengurus Inti',
+      members: visibleOfficers.filter((m) => m.divisionName === 'Pengurus Inti'),
+    },
+    ...['Pendidikan', 'Kewirausahaan', 'Kreativitas dan Seni', 'Kominfo', 'Lingkungan Hidup'].map(
+      (name) => ({
+        title: `Divisi ${name}`,
+        members: visibleOfficers.filter((m) => m.divisionName === name),
+      })
+    ),
+  ].filter((g) => g.members.length > 0);
 
   const renderUnitTab = (unit: OrganizationUnit) => {
     const isSelected = unit.id === activeUnit.id;
@@ -81,7 +94,7 @@ export const AboutPage: React.FC<{
         onClick={() => {
           onSelectUnitId(unit.id);
           setOfficerQuery('');
-          setOfficerLimit(12);
+          setGroupLimits({});
         }}
         className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold shrink-0 cursor-pointer hover-btn-glide sm:text-sm ${
           isSelected
@@ -281,7 +294,7 @@ export const AboutPage: React.FC<{
                 value={officerQuery}
                 onChange={(e) => {
                   setOfficerQuery(e.target.value);
-                  setOfficerLimit(12);
+                  setGroupLimits({});
                 }}
                 placeholder="Cari nama, jabatan, divisi..."
                 className="w-full min-h-11 pl-9 pr-3 py-2 rounded-lg bg-white border border-line text-sm text-ink focus:outline-none focus:border-brand-700"
@@ -309,60 +322,83 @@ export const AboutPage: React.FC<{
             </Card>
           ) : (
             <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-              {visibleOfficers.slice(0, officerLimit).map((mem) => {
-                const unitBadgeLabel =
-                  mem.scope === 'wilayah'
-                    ? `Wilayah · ${
-                        mem.divisionName === 'Pengurus Inti'
-                          ? 'Pengurus Inti'
-                          : `Divisi ${mem.divisionName}`
-                      } · ${mem.period}`
-                    : `${mem.unitName} · ${mem.period}`;
-
+            <div className="space-y-8">
+              {officerGroups.map((group) => {
+                const limit =
+                  groupLimits[group.title] ??
+                  (group.title === 'Pengurus Inti' ? group.members.length : 6);
+                const shownMembers = group.members.slice(0, limit);
                 return (
-                  <Card
-                    key={mem.id}
-                    className="p-6 flex flex-col justify-between space-y-4 hover-card-lift"
-                  >
-                    <div className="space-y-3">
-                      <div className="text-xs font-semibold text-brand-700">
-                        {unitBadgeLabel}
-                      </div>
-
-                      <div className="flex items-center gap-4">
-                        <OfficerAvatar member={mem} size="lg" />
-                        <div>
-                          <h4 className="text-lg font-bold text-ink leading-snug">
-                            {mem.name}
-                          </h4>
-                          <p className="text-sm font-semibold text-teal-700">
-                            {mem.role}
-                          </p>
-                        </div>
-                      </div>
-
-                    </div>
-
-                    <div className="pt-3 border-t border-line text-xs text-ink-muted flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1">
-                        <GraduationCap className="w-4 h-4 text-brand-700 shrink-0" />{' '}
-                        {mem.major}
+                  <section key={group.title} aria-label={group.title}>
+                    <h4 className="mb-3 text-base font-bold text-ink">
+                      {group.title}{' '}
+                      <span className="text-sm font-semibold text-ink-muted">
+                        ({group.members.length} anggota)
                       </span>
-                      {mem.divisionName && <BadgeKategori category={mem.divisionName} />}
+                    </h4>
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
+                      {shownMembers.map((mem) => {
+                        const unitBadgeLabel =
+                          mem.scope === 'wilayah'
+                            ? `Wilayah · ${
+                                mem.divisionName === 'Pengurus Inti'
+                                  ? 'Pengurus Inti'
+                                  : `Divisi ${mem.divisionName}`
+                              } · ${mem.period}`
+                            : `${mem.unitName} · ${mem.period}`;
+
+                        return (
+                          <Card
+                            key={mem.id}
+                            className="p-6 flex flex-col justify-between space-y-4 hover-card-lift"
+                          >
+                            <div className="space-y-3">
+                              <div className="text-xs font-semibold text-brand-700">
+                                {unitBadgeLabel}
+                              </div>
+                              <div className="flex items-center gap-4">
+                                <OfficerAvatar member={mem} size="lg" />
+                                <div>
+                                  <h4 className="text-lg font-bold leading-snug text-ink">
+                                    {mem.name}
+                                  </h4>
+                                  <p className="text-sm font-semibold text-teal-700">
+                                    {mem.role}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink-muted">
+                              <span className="inline-flex items-center gap-1">
+                                <GraduationCap className="w-4 h-4 shrink-0 text-brand-700" />{' '}
+                                {mem.major}
+                              </span>
+                              {mem.divisionName && <BadgeKategori category={mem.divisionName} />}
+                            </div>
+                          </Card>
+                        );
+                      })}
                     </div>
-                  </Card>
+                    {group.members.length > limit && (
+                      <div className="mt-4 text-center">
+                        <Button
+                          variant="primary"
+                          onClick={() =>
+                            setGroupLimits((prev) => ({
+                              ...prev,
+                              [group.title]: (prev[group.title] ?? 6) + 6,
+                            }))
+                          }
+                        >
+                          Tampilkan {Math.min(6, group.members.length - limit)} Anggota Lagi (
+                          {group.members.length - limit} tersisa)
+                        </Button>
+                      </div>
+                    )}
+                  </section>
                 );
               })}
             </div>
-            {visibleOfficers.length > officerLimit && (
-              <div className="text-center">
-                <Button variant="primary" onClick={() => setOfficerLimit((c) => c + 12)}>
-                  Tampilkan {Math.min(12, visibleOfficers.length - officerLimit)} Anggota Lagi (
-                  {visibleOfficers.length - officerLimit} tersisa)
-                </Button>
-              </div>
-            )}
             </>
           )}
         </FadeInUp>
