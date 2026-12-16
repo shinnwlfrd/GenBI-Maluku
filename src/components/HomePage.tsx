@@ -359,8 +359,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                           aria-label={`${officer.name}, ${officer.role}`}
                           onMouseEnter={() => setActiveOfficerId(officer.id)}
                           onFocus={() => setActiveOfficerId(officer.id)}
-                          className={`pointer-events-none relative aspect-square w-[28%] shrink-0 transition-all duration-300 origin-bottom sm:w-[30%] ${
-                            idx > 0 ? '-ml-[4%] sm:-ml-[8%]' : ''
+                          className={`pointer-events-none relative aspect-square w-[23%] shrink-0 transition-all duration-300 origin-bottom sm:w-[30%] ${
+                            idx > 0 ? '-ml-[3%] sm:-ml-[8%]' : ''
                           } ${
                             isActive
                               ? 'scale-[1.04] brightness-100 saturate-100'
@@ -380,7 +380,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             decoding="async"
                             fetchPriority={idx === 2 ? 'high' : 'low'}
                             draggable={false}
-                            className="pointer-events-none h-full w-full origin-top scale-x-[1.25] scale-y-[1.35] object-contain sm:origin-center sm:scale-x-[1.3] sm:scale-y-[1.7]"
+                            className="pointer-events-none h-full w-full origin-top scale-x-[1.15] scale-y-[1.35] object-contain sm:origin-center sm:scale-x-[1.3] sm:scale-y-[1.7]"
                           />
                           {/* Dedicated hit band (one spacing-wide column per
                               officer): transparent parts of neighboring tiles

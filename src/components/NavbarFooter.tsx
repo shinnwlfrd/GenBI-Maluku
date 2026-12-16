@@ -489,7 +489,7 @@ export const Footer: React.FC<FooterProps> = ({
               {komisariatUnits.map((unit) => (
                 <div key={unit.id} className="min-w-0">
                   <p
-                    className="text-sm font-semibold text-white/90 truncate"
+                    className="text-sm font-semibold leading-snug text-white/90"
                     title={unit.campus || unit.name}
                   >
                     {getShortUnitLabel(unit)}
