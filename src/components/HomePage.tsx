@@ -769,7 +769,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       }`}
                     >
                       <div className="space-y-3">
-                        <h3 className="text-base font-bold text-brand-700 leading-snug">
+                        <h3 className="text-sm font-bold text-brand-700 leading-snug sm:text-base">
                           Divisi {div.name}
                         </h3>
 
@@ -825,11 +825,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
             {/* Left 8 Cols: Berita Terbaru. Di mobile menjadi satu baris yang
                 bisa digeser manual atau bergeser otomatis. */}
+            <div className="space-y-3 lg:col-span-8">
+              <h3 className="text-base font-bold text-ink">Berita Terbaru</h3>
             <div
               ref={beritaScrollRef}
               tabIndex={0}
               aria-label="Berita terbaru, geser untuk menelusuri"
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:col-span-8 lg:grid lg:snap-none lg:gap-8 lg:overflow-visible lg:pb-0"
+              className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-brand-700 lg:grid lg:snap-none lg:gap-8 lg:overflow-visible lg:pb-0"
             >
               {publishedPosts.map((post, idx) => (
                 <FadeInUp
@@ -859,6 +861,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2.5 mb-2.5 text-sm text-ink-muted">
+                            <span className="rounded-full bg-brand-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                              Berita
+                            </span>
                             <BadgeKategori category={post.category} />
                             <span>{formatIndonesianDate(post.publishedAt)}</span>
                             <span aria-hidden="true">·</span>
@@ -891,10 +896,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </FadeInUp>
               ))}
             </div>
+            </div>
 
             {/* Right 4 Cols: Agenda Terdekat. Di mobile menjadi satu baris geser
                 dengan autoplay yang sama seperti berita; di desktop tetap bertumpuk. */}
             <div className="lg:col-span-4 space-y-5">
+              <h3 className="text-base font-bold text-ink">Agenda Terdekat</h3>
               <div
                 ref={agendaScrollRef}
                 tabIndex={0}
@@ -914,8 +921,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                     }`}
                   >
                     <div className="h-full p-5 rounded-xl bg-white border border-line shadow-2xs hover:border-brand-700/35 hover:shadow-sm transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <BadgeKategori category={evt.divisionName} />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-navy-900 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                            Agenda
+                          </span>
+                          <BadgeKategori category={evt.divisionName} />
+                        </span>
                         <span className="text-xs font-semibold text-brand-700">
                           {formatIndonesianDate(evt.date)}
                         </span>
@@ -1084,7 +1096,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               <div className="hidden text-xs font-semibold uppercase tracking-wider text-brand-700 sm:block">
                                 Komisariat Kampus · Periode {unit.period}
                               </div>
-                              <h4 className="text-sm font-bold text-ink leading-snug sm:text-xl">
+                              <h4 className="text-[13px] font-bold text-ink leading-snug sm:text-xl">
                                 {unit.name}
                               </h4>
                             </div>
@@ -1125,7 +1137,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                       />
                                     )}
                                     <div className="w-full min-w-0 flex-1 text-center sm:w-auto sm:text-left">
-                                      <div className="font-semibold leading-tight text-ink break-words sm:truncate">
+                                      <div className="text-[11px] font-semibold leading-tight text-ink break-words sm:text-sm sm:truncate">
                                         {officer ? officer.name : 'Menunggu pembaruan'}
                                       </div>
                                       <div className="mt-0.5 text-[11px] font-medium leading-snug text-teal-700 sm:text-xs">
