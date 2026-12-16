@@ -134,15 +134,22 @@ export function getPartnerLogoUrl(
   return PARTNER_LOGO_BY_KEY[partner.logoKey] || PARTNER_LOGO_BY_KEY.bi;
 }
 
-export function getOfficerImageUrl(
-  member: Pick<MemberOfficer, 'photoUrl' | 'portraitKey' | 'id'>
-): string {
-  if (member.photoUrl && member.photoUrl.trim().length > 0) {
-    return member.photoUrl.trim();
-  }
+export function getExplicitOfficerImageUrl(
+  member: Pick<MemberOfficer, 'photoUrl' | 'portraitKey'>
+): string | undefined {
+  const photoUrl = member.photoUrl?.trim();
+  if (photoUrl) return photoUrl;
   if (member.portraitKey && OFFICER_PORTRAIT_BY_KEY[member.portraitKey]) {
     return OFFICER_PORTRAIT_BY_KEY[member.portraitKey];
   }
+  return undefined;
+}
+
+export function getOfficerImageUrl(
+  member: Pick<MemberOfficer, 'photoUrl' | 'portraitKey' | 'id'>
+): string {
+  const explicit = getExplicitOfficerImageUrl(member);
+  if (explicit) return explicit;
   const fallbackKeys: OfficerPortraitKey[] = [
     'ketua-pria',
     'sekretaris-wanita',

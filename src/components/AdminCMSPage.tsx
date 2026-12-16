@@ -1,4 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CmsDocument, memberGroupLabel } from '../utils/adminManagement';
+import { AdminUserPublic, hasPermission, AdminPage } from '../utils/accessControl';
+import { AdminMasterData } from './AdminMasterData';
+import { AdminLeadership } from './AdminLeadership';
+import { AdminAgenda } from './AdminAgenda';
+import { AdminUsersPage } from './AdminUsersPage';
 import {
   PostItem,
   ProgramItem,
@@ -62,6 +68,13 @@ import {
 } from 'lucide-react';
 
 interface AdminCMSPageProps {
+  management?: {
+    document: CmsDocument;
+    user: AdminUserPublic;
+    onChange: (document: CmsDocument) => void;
+    onActivate: () => Promise<void>;
+    busy: boolean;
+  };
   posts: PostItem[];
   programs: ProgramItem[];
   divisions: DivisionItem[];
@@ -79,6 +92,7 @@ interface AdminCMSPageProps {
   onChangeRole: (role: AdminRole) => void;
   onChangeReferenceDate: (dateStr: string) => void;
   onUpdatePostStatus: (postId: string, newStatus: EditorialStatus) => void;
+  onUpdatePostStatuses?: (postIds: string[], newStatus: EditorialStatus) => void;
   onCreatePost: (newPost: Omit<PostItem, 'id' | 'slug' | 'publishedAt'>) => void;
   onUpdateScholarship: (updated: ScholarshipAnnouncement) => void;
   onAddMember: (member: Omit<MemberOfficer, 'id'>) => void;
@@ -96,6 +110,11 @@ interface AdminCMSPageProps {
 }
 
 type AdminTab =
+  | 'dashboard'
+  | 'master'
+  | 'kepengurusan'
+  | 'users'
+  | 'agenda'
   | 'berita'
   | 'divisi-program'
   | 'beasiswa'
@@ -117,9 +136,9 @@ interface PostDraft {
   imageUrl?: string;
 }
 
-function loadPostDraft(): PostDraft {
+function loadPostDraft(key = POST_DRAFT_KEY): PostDraft {
   try {
-    const raw = window.localStorage.getItem(POST_DRAFT_KEY);
+    const raw = window.localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as PostDraft) : {};
   } catch {
     return {};
@@ -208,6 +227,7 @@ const MemberPhotoEditor: React.FC<{
 };
 
 export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
+  management,
   posts,
   programs,
   divisions,
@@ -225,6 +245,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   onChangeRole,
   onChangeReferenceDate,
   onUpdatePostStatus,
+  onUpdatePostStatuses,
   onCreatePost,
   onUpdateScholarship,
   onAddMember,
@@ -237,11 +258,14 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   onResetData,
   onNavigate,
 }) => {
-  const [activeTab, setActiveTab] = useState<AdminTab>('berita');
+  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const can = (page: AdminPage, action: 'view' | 'create' | 'edit' | 'delete' = 'view') =>
+    !management || hasPermission(management.user, page, action);
   const [syncOpen, setSyncOpen] = useState(false);
 
   // New Article State (restored from the autosaved draft, if any)
-  const [postDraft] = useState<PostDraft>(loadPostDraft);
+  const draftKey = `${POST_DRAFT_KEY}:${management?.user.id ?? 'local'}`;
+  const [postDraft] = useState<PostDraft>(() => loadPostDraft(draftKey));
   const [newTitle, setNewTitle] = useState(postDraft.title ?? '');
   const [newSummary, setNewSummary] = useState(postDraft.summary ?? '');
   const [newContent, setNewContent] = useState(postDraft.content ?? '');
@@ -249,7 +273,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
     postDraft.category ?? 'Pendidikan'
   );
   const [newUnitId, setNewUnitId] = useState<string>(postDraft.unitId ?? 'unit-wilayah');
-  const [newAuthor, setNewAuthor] = useState(postDraft.author ?? 'Marlen Tupamahu');
+  const [newAuthor, setNewAuthor] = useState(postDraft.author ?? management?.user.name ?? '');
   const [newImageTheme, setNewImageTheme] = useState<VisualTheme>(
     postDraft.imageTheme ?? 'coastal'
   );
@@ -257,6 +281,10 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   const [beritaImageError, setBeritaImageError] = useState('');
   const beritaImageRef = useRef<HTMLInputElement>(null);
   const [postFeedback, setPostFeedback] = useState('');
+  const newsCategories = management?.document.masterData.newsCategories ?? divisions.map(d => d.name);
+  useEffect(() => {
+    if (!newsCategories.includes(newCategory)) setNewCategory(newsCategories[0] ?? '');
+  }, [newsCategories.join('|'), newCategory]);
 
   // Bulk selection for the article list
   const [selectedPostIds, setSelectedPostIds] = useState<string[]>([]);
@@ -278,7 +306,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
         imageTheme: newImageTheme,
         imageUrl: newImageUrl,
       };
-      window.localStorage.setItem(POST_DRAFT_KEY, JSON.stringify(draft));
+      window.localStorage.setItem(draftKey, JSON.stringify(draft));
     } catch {
       // Storage unavailable: editing continues in memory.
     }
@@ -300,6 +328,9 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   const [memDivision, setMemDivision] = useState<CanonicalDivisionName | 'Pengurus Inti'>(
     'Pendidikan'
   );
+  const [memAssignment, setMemAssignment] = useState<'core' | 'division' | 'regional-team'>('core');
+  const [memTeam, setMemTeam] = useState('');
+  const [memConsent, setMemConsent] = useState(false);
   const [memMajor, setMemMajor] = useState('');
   const [memBio, setMemBio] = useState('');
   const [memPortraitKey, setMemPortraitKey] = useState<OfficerPortraitKey>('ketua-pria');
@@ -346,6 +377,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   } | null>(null);
 
   useEffect(() => {
+    if (management) return;
     let cancelled = false;
     (async () => {
       try {
@@ -479,7 +511,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       filteredPosts.some((p) => p.id === id)
     );
     if (actionableIds.length === 0) return;
-    actionableIds.forEach((id) => onUpdatePostStatus(id, bulkStatus));
+    if (onUpdatePostStatuses) onUpdatePostStatuses(actionableIds, bulkStatus);
+    else actionableIds.forEach((id) => onUpdatePostStatus(id, bulkStatus));
     setSelectedPostIds([]);
     setPostFeedback(
       `Status ${actionableIds.length} artikel terpilih diubah menjadi ${bulkStatus}.`
@@ -491,6 +524,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
 
   const handleAddPostSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!can('berita', 'create')) { setPostFeedback('Anda tidak memiliki izin menambah berita.'); return; }
+    if (!newsCategories.includes(newCategory)) { setPostFeedback('Pilih kategori berita dari Master data.'); return; }
     if (!newTitle.trim() || !newSummary.trim()) return;
 
     const initialStatus: EditorialStatus = userCanPublish ? 'Published' : 'Draft';
@@ -522,7 +557,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
     setNewContent('');
     setNewImageUrl('');
     try {
-      window.localStorage.removeItem(POST_DRAFT_KEY);
+      window.localStorage.removeItem(draftKey);
     } catch {
       // ignore
     }
@@ -535,10 +570,20 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
 
   const handleAddMemberSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!can('pengurus', 'create')) { setMemFeedback('Anda tidak memiliki izin menambah pengurus.'); return; }
     if (!memName.trim() || !memRole.trim()) return;
     const targetUnit =
       orgUnits.find((u) => u.id === memUnitId) || orgUnits[0];
     const matchedDiv = divisions.find((d) => d.name === memDivision);
+    const team = management?.document.masterData.regionalTeams.find(t => t.id === memTeam && t.active);
+    if (memAssignment === 'division' && (!matchedDiv || targetUnit.scope !== 'komisariat')) {
+      setMemFeedback('Pilih divisi aktif pada komisariat.');
+      return;
+    }
+    if (memAssignment === 'regional-team' && (!team || targetUnit.scope !== 'wilayah')) {
+      setMemFeedback('Pilih tim aktif pada tingkat wilayah.');
+      return;
+    }
 
     onAddMember({
       unitId: targetUnit.id,
@@ -547,14 +592,17 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       campus: targetUnit.campus,
       name: memName.trim(),
       role: memRole.trim(),
-      divisionId: matchedDiv?.id,
-      divisionName: memDivision,
+      assignment: memAssignment,
+      divisionId: memAssignment === 'division' ? matchedDiv?.id : undefined,
+      divisionName: memAssignment === 'core' ? 'Pengurus Inti' : memAssignment === 'division' ? memDivision : undefined,
+      teamId: memAssignment === 'regional-team' ? team?.id : undefined,
+      teamName: memAssignment === 'regional-team' ? team?.name : undefined,
       major: memMajor.trim() || 'Ilmu Ekonomi',
       period: targetUnit.period,
       bio:
         memBio.trim() ||
         `Pengurus aktif ${targetUnit.name} periode ${targetUnit.period}.`,
-      photoConsent: true,
+      photoConsent: memConsent,
       portraitKey: memPortraitKey,
       photoUrl: memPhotoUrl.trim() || undefined,
     });
@@ -570,9 +618,10 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
 
   const handleAddProgramSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!can('divisi-program', 'create')) { setProgFeedback('Anda tidak memiliki izin menambah program.'); return; }
     if (!progTitle.trim() || !progSummary.trim()) return;
-    const matchedDiv =
-      divisions.find((d) => d.name === progDivision) || divisions[0];
+    const matchedDiv = divisions.find(d => d.name === progDivision && d.active);
+    if (!matchedDiv) { setProgFeedback('Pilih divisi aktif. Jika belum ada, tambahkan melalui Master data.'); return; }
 
     onAddProgram({
       title: progTitle.trim(),
@@ -662,6 +711,11 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   );
 
   const adminTabs = [
+    ['dashboard', 'Dashboard', Briefcase],
+    ['master', 'Master data', Briefcase],
+    ['kepengurusan', 'Periode kepengurusan', Users],
+    ['users', 'Manajemen user', Users],
+    ['agenda', 'Agenda', Award],
     ['berita', 'Berita dan kegiatan', FileText],
     ['divisi-program', 'Divisi dan program', Briefcase],
     ['pengurus', 'Pengurus dan komisariat', Users],
@@ -670,12 +724,14 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
     ['pelanggan', 'Pelanggan buletin', Mail],
     ['audit', 'Audit log', History],
   ] as const;
+  const visibleTabs = adminTabs.filter(([tab]) => can(tab) && (tab !== 'users' || currentRole === 'Super Admin'));
+  const selectedTab = visibleTabs.some(([tab]) => tab === activeTab) ? activeTab : visibleTabs[0]?.[0];
 
   return (
     <div className="min-h-screen bg-surface lg:flex">
       {/* Sidebar desktop (redesign v2): brand + slogan, navigasi modul vertikal,
           dan pintasan publik. Pada mobile, header atas di bawah ini yang dipakai. */}
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col bg-navy-900 p-5 text-white lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col overflow-y-auto bg-navy-900 p-5 text-white lg:flex">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1" aria-hidden="true">
             <img src="/logo-genbi.webp" alt="" width={40} height={40} className="h-full w-full object-contain" />
@@ -686,15 +742,15 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
         </div>
 
         <nav aria-label="Modul panel pengurus" className="mt-8 space-y-1.5">
-          {adminTabs.map(([tab, label, Icon]) => (
+          {visibleTabs.map(([tab, label, Icon]) => (
             <button
               key={tab}
               type="button"
               aria-label={label}
-              aria-pressed={activeTab === tab}
+              aria-pressed={selectedTab === tab}
               onClick={() => setActiveTab(tab)}
               className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors motion-reduce:transition-none ${
-                activeTab === tab
+                selectedTab === tab
                   ? 'bg-gold-500 font-semibold text-navy-900'
                   : 'text-white/85 hover:bg-white/10 active:bg-white/20'
               }`}
@@ -723,7 +779,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold">
             {currentRole}
           </span>
-          <button
+          {!management && <button
             type="button"
             aria-expanded={syncOpen}
             aria-controls="admin-sync-panel"
@@ -732,7 +788,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           >
             <RefreshCw aria-hidden="true" className={`h-5 w-5 transition-transform duration-300 motion-reduce:transition-none ${syncOpen ? 'rotate-180' : ''}`} />
             Sinkronisasi
-          </button>
+          </button>}
         </div>
       </aside>
 
@@ -767,7 +823,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             <span className="hidden md:inline-flex items-center px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold whitespace-nowrap">
               {currentRole}
             </span>
-            <button
+            {!management && <button
               type="button"
               aria-label="Sinkronisasi dan pengaturan"
               aria-expanded={syncOpen}
@@ -777,19 +833,19 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/10 active:bg-white/20"
             >
               <RefreshCw aria-hidden="true" className={`h-5 w-5 transition-transform duration-300 motion-reduce:transition-none ${syncOpen ? 'rotate-180' : ''}`} />
-            </button>
+            </button>}
           </nav>
         </div>
         <nav aria-label="Modul panel pengurus" className="mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 pb-2 sm:justify-start sm:gap-2 sm:px-6 md:px-8">
-          {adminTabs.map(([tab, label, Icon]) => (
+          {visibleTabs.map(([tab, label, Icon]) => (
             <button
               key={tab}
               type="button"
               aria-label={label}
-              aria-pressed={activeTab === tab}
+              aria-pressed={selectedTab === tab}
               title={label}
               onClick={() => setActiveTab(tab)}
-              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-lg transition-colors motion-reduce:transition-none xl:w-auto xl:px-3 ${activeTab === tab ? 'bg-gold-500 font-semibold text-navy-900 ring-2 ring-white' : 'text-white hover:bg-white/10 active:bg-white/20'}`}
+              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-lg transition-colors motion-reduce:transition-none xl:w-auto xl:px-3 ${selectedTab === tab ? 'bg-gold-500 font-semibold text-navy-900 ring-2 ring-white' : 'text-white hover:bg-white/10 active:bg-white/20'}`}
             >
               <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
               <span className="hidden whitespace-nowrap text-xs font-semibold xl:inline">{label}</span>
@@ -805,7 +861,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
         innerClassName="space-y-5"
       >
       <h1 className="sr-only">Panel pengurus GenBI Maluku</h1>
-      {syncOpen && (
+       {syncOpen && !management && (
       <div id="admin-sync-panel" onKeyDown={(e) => { if (e.key === 'Escape') setSyncOpen(false); }}>
       <Card className="p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-end gap-3">
@@ -903,11 +959,11 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       </div>
       )}
 
-      <h2 className="text-xl font-bold text-ink">Panel Admin</h2>
+       <h2 className="text-xl font-bold text-ink">{visibleTabs.find(([tab]) => tab === selectedTab)?.[1] ?? 'Tidak ada akses halaman'}</h2>
 
       {/* Summary KPI Cards — clickable shortcuts to the matching module
           (Dashboard Jabar reference: stat cards double as navigation). */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+       {!management && <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button
           type="button"
           onClick={() => setActiveTab('berita')}
@@ -960,14 +1016,38 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             </div>
           </Card>
         </button>
-      </div>
+      </div>}
 
       </SectionBand>
 
       <SectionBand variant="paper" className="py-6 sm:py-8 lg:py-10 pb-20">
         <FadeInUp key={activeTab} animateOnMount yOffset={16}>
+      {management && selectedTab === 'dashboard' && (
+        <div className="space-y-6">
+          <p className="text-ink-muted">Ringkasan data tersimpan dan perubahan lokal. Periode aktif: <strong className="text-navy-900">{management.document.leadership.activePeriod || 'Belum ditentukan'}</strong>.</p>
+          <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {([
+              ['berita', 'Berita terbit', publishedCount],
+              ['pengurus', 'Pengurus aktif', members.length],
+              ['agenda', 'Agenda', (events ?? []).length],
+              ['media', 'Album galeri', galleryAlbums.length],
+            ] as const).filter(([page]) => can(page)).map(([page, label, count]) => (
+              <Card key={page} className="p-5">
+                <dt className="text-sm text-ink-muted">{label}</dt>
+                <dd className="mt-2 text-3xl font-bold text-navy-900">{count}</dd>
+                <button className="mt-3 min-h-11 text-sm font-semibold text-navy-900 hover:underline" type="button" onClick={() => setActiveTab(page)}>Kelola {label.toLowerCase()}</button>
+              </Card>
+            ))}
+          </dl>
+          <p className="text-sm text-ink-muted">Angka berasal dari dokumen CMS saat ini, bukan verifikasi keanggotaan atau dampak kegiatan.</p>
+        </div>
+      )}
+      {management && selectedTab === 'master' && <AdminMasterData document={management.document} onChange={management.onChange} canCreate={can('master', 'create')} canEdit={can('master', 'edit')} canDelete={can('master', 'delete')} />}
+      {management && selectedTab === 'kepengurusan' && <AdminLeadership document={management.document} onChange={management.onChange} onActivate={management.onActivate} canCreate={can('kepengurusan', 'create')} canEdit={can('kepengurusan', 'edit')} canDelete={can('kepengurusan', 'delete')} busy={management.busy} />}
+      {management && selectedTab === 'users' && <AdminUsersPage />}
+      {management && selectedTab === 'agenda' && <AdminAgenda document={management.document} onChange={management.onChange} canCreate={can('agenda', 'create')} canEdit={can('agenda', 'edit')} canDelete={can('agenda', 'delete')} />}
       {/* TAB 1: MODUL BERITA */}
-      {activeTab === 'berita' && (
+      {selectedTab === 'berita' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
           {/* Left 7 Cols: Editorial List */}
           <div className="lg:col-span-7 space-y-4">
@@ -1202,19 +1282,15 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               </Field>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Field id="new-post-cat" label="Divisi / Kategori">
+                <Field id="new-post-cat" label="Kategori berita">
                   <select
                     id="new-post-cat"
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as CategoryBadge)}
                     className="w-full px-3 py-2 rounded-lg border border-line text-xs text-ink"
                   >
-                    <option value="Pendidikan">Pendidikan</option>
-                    <option value="Kewirausahaan">Kewirausahaan</option>
-                    <option value="Kreativitas dan Seni">Kreativitas dan Seni</option>
-                    <option value="Kominfo">Kominfo</option>
-                    <option value="Lingkungan Hidup">Lingkungan Hidup</option>
-                    <option value="Pengumuman">Pengumuman</option>
+                    {!newsCategories.length && <option value="">Tambahkan kategori di Master data</option>}
+                    {newsCategories.map(category => <option key={category} value={category}>{category}</option>)}
                   </select>
                 </Field>
 
@@ -1225,7 +1301,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                     onChange={(e) => setNewUnitId(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-line text-xs text-ink"
                   >
-                    {orgUnits.map((u) => (
+                    {orgUnits.filter(u => u.active).map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.name}
                       </option>
@@ -1377,7 +1453,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       )}
 
       {/* TAB 2: 5 DIVISI MASTER & PROGRAM KERJA (PRD v1.2 Section 7 & 8.4) */}
-      {activeTab === 'divisi-program' && (
+      {selectedTab === 'divisi-program' && (
         <div className="space-y-8">
           {/* 5 Master Divisions Table */}
           <Card className="p-6 space-y-4">
@@ -1510,7 +1586,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                     className="w-full px-3 py-2 rounded-lg border border-line text-sm"
                   />
                 </Field>
-                <Button type="submit" variant="primary" className="w-full">
+                {!divisions.some(d => d.active) && <p role="status" className="text-sm text-ink-muted">Belum ada divisi aktif. Tambahkan divisi di Master data sebelum membuat program.</p>}
+                <Button type="submit" variant="primary" disabled={!divisions.some(d => d.active) || !can('divisi-program', 'create')} className="w-full">
                   Simpan Program Kerja
                 </Button>
               </form>
@@ -1520,7 +1597,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       )}
 
       {/* TAB 3: PENGURUS WILAYAH & 3 KOMISARIAT KAMPUS (PRD v1.2 Section 7 & 8.4) */}
-      {activeTab === 'pengurus' && (
+      {selectedTab === 'pengurus' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
           <div className="lg:col-span-7 space-y-4">
             <h2 className="text-lg font-bold text-ink">
@@ -1557,11 +1634,11 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                       <div className="text-sm font-bold text-ink truncate">{m.name}</div>
                       <div className="text-xs text-teal-700 font-semibold">{m.role}</div>
                       <div className="text-xs text-ink-muted">
-                        {m.divisionName} · {m.major}
+                        {memberGroupLabel(m)} · {m.major}
                       </div>
                     </div>
                   </div>
-                  {onUpdateMemberPhoto && (
+                  {onUpdateMemberPhoto && can('pengurus', 'edit') && (
                     <MemberPhotoEditor
                       key={`${m.id}:${m.photoUrl ?? ''}`}
                       member={m}
@@ -1600,10 +1677,10 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                 <select
                   id="mem-unit"
                   value={memUnitId}
-                  onChange={(e) => setMemUnitId(e.target.value)}
+                  onChange={(e) => { setMemUnitId(e.target.value); setMemAssignment('core'); }}
                   className="w-full px-3 py-2 rounded-lg border border-line text-sm"
                 >
-                  {orgUnits.map((u) => (
+                  {orgUnits.filter(u => u.active).map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.scope === 'wilayah'
                         ? 'Tingkat Wilayah: GenBI Maluku'
@@ -1623,8 +1700,16 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-line text-sm"
                 />
               </Field>
+              <Field id="mem-assignment" label="Kelompok penugasan">
+                <select id="mem-assignment" value={memAssignment} onChange={e => setMemAssignment(e.target.value as typeof memAssignment)} className="w-full min-h-11 rounded-lg border border-line px-3">
+                  <option value="core">Pengurus Inti</option>
+                  {orgUnits.find(u => u.id === memUnitId)?.scope === 'wilayah'
+                    ? <option value="regional-team">Tim Tingkat Wilayah</option>
+                    : <option value="division">Divisi Komisariat</option>}
+                </select>
+              </Field>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Field id="mem-div" label="Penugasan Divisi">
+                {memAssignment === 'division' && <Field id="mem-div" label="Divisi komisariat">
                   <select
                     id="mem-div"
                     value={memDivision}
@@ -1635,14 +1720,19 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                     }
                     className="w-full px-3 py-2 rounded-lg border border-line text-xs"
                   >
-                    <option value="Pengurus Inti">Pengurus Inti (Ketua/Sek/Ben/Media)</option>
-                    {divisions.map((d) => (
+                    {divisions.filter(d => d.active).map((d) => (
                       <option key={d.id} value={d.name}>
                         Divisi {d.name}
                       </option>
                     ))}
                   </select>
-                </Field>
+                </Field>}
+                {memAssignment === 'regional-team' && <Field id="mem-team" label="Tim wilayah">
+                  <select id="mem-team" required value={memTeam} onChange={e => setMemTeam(e.target.value)} className="w-full min-h-11 rounded-lg border border-line px-3">
+                    <option value="">Pilih tim</option>
+                    {management?.document.masterData.regionalTeams.filter(t => t.active).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </Field>}
                 <Field id="mem-role" label="Jabatan">
                   <input
                     id="mem-role"
@@ -1674,6 +1764,10 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-line text-sm"
                 />
               </Field>
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input type="checkbox" checked={memConsent} onChange={e => setMemConsent(e.target.checked)} className="h-5 w-5" />
+                Pengurus menyetujui penayangan foto di situs dan arsip publik.
+              </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field id="mem-portrait" label="Potret Bawaan Pengurus">
                   <select
@@ -1748,7 +1842,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       )}
 
       {/* TAB 4: MODUL BANTUAN PENDIDIKAN & TENGGAT */}
-      {activeTab === 'beasiswa' && (
+      {selectedTab === 'beasiswa' && (
         <Card className="p-6 space-y-6 max-w-3xl">
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-brand-700">
@@ -1814,7 +1908,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       )}
 
       {/* TAB 5: GALERI & PROTEKSI RELASI MEDIA (PRD 8.6) */}
-      {activeTab === 'media' && (
+      {selectedTab === 'media' && (
         <div className="space-y-4">
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-ink">
@@ -1893,7 +1987,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       )}
 
       {/* TAB 6: PELANGGAN BULETIN (NEWSLETTER SUBSCRIBERS) */}
-      {activeTab === 'pelanggan' && (
+      {selectedTab === 'pelanggan' && (
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1">
@@ -2147,7 +2241,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       )}
 
       {/* TAB 7: AUDIT LOG */}
-      {activeTab === 'audit' && (
+      {selectedTab === 'audit' && (
         <Card className="overflow-hidden">
           <div className="px-6 py-4 bg-surface border-b border-line flex items-center justify-between">
             <h2 className="text-base font-bold text-ink">

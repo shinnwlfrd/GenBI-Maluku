@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { memberGroupLabel } from '../utils/adminManagement';
 import {
   PostItem,
   ProgramItem,
@@ -70,18 +71,9 @@ export const AboutPage: React.FC<{
     officerQuery
   );
 
-  const officerGroups = [
-    {
-      title: 'Pengurus Inti',
-      members: visibleOfficers.filter((m) => m.divisionName === 'Pengurus Inti'),
-    },
-    ...['Pendidikan', 'Kewirausahaan', 'Kreativitas dan Seni', 'Kominfo', 'Lingkungan Hidup'].map(
-      (name) => ({
-        title: `Divisi ${name}`,
-        members: visibleOfficers.filter((m) => m.divisionName === name),
-      })
-    ),
-  ].filter((g) => g.members.length > 0);
+  const officerGroups = [...new Set(visibleOfficers.map(memberGroupLabel))]
+    .sort((a, b) => a === 'Pengurus Inti' ? -1 : b === 'Pengurus Inti' ? 1 : a.localeCompare(b, 'id'))
+    .map(title => ({ title, members: visibleOfficers.filter(member => memberGroupLabel(member) === title) }));
 
   const renderUnitTab = (unit: OrganizationUnit) => {
     const isSelected = unit.id === activeUnit.id;
@@ -341,9 +333,7 @@ export const AboutPage: React.FC<{
                         const unitBadgeLabel =
                           mem.scope === 'wilayah'
                             ? `Wilayah · ${
-                                mem.divisionName === 'Pengurus Inti'
-                                  ? 'Pengurus Inti'
-                                  : `Divisi ${mem.divisionName}`
+                                 memberGroupLabel(mem)
                               } · ${mem.period}`
                             : `${mem.unitName} · ${mem.period}`;
 
@@ -373,7 +363,7 @@ export const AboutPage: React.FC<{
                                 <GraduationCap className="w-4 h-4 shrink-0 text-brand-700" />{' '}
                                 {mem.major}
                               </span>
-                              {mem.divisionName && <BadgeKategori category={mem.divisionName} />}
+                               <BadgeKategori category={memberGroupLabel(mem)} />
                             </div>
                           </Card>
                         );

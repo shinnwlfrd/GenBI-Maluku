@@ -9,33 +9,21 @@ export type EditorialStatus =
 /**
  * Five Canonical Divisions per PRD v1.2 Section 4 & Section 9
  */
-export type CanonicalDivisionName =
-  | 'Pendidikan'
-  | 'Kewirausahaan'
-  | 'Kreativitas dan Seni'
-  | 'Kominfo'
-  | 'Lingkungan Hidup';
+export type CanonicalDivisionName = string;
 
-export type CategoryBadge =
-  | CanonicalDivisionName
-  | 'Sosial'
-  | 'Pengumuman'
-  | 'Kebanksentralan';
+export type CategoryBadge = string;
 
 /**
  * Current Official Partner Campuses per PRD v1.2 Section 4 & 15:
  * Universitas Pattimura, UKIM, and UIN A. M. Sangadji (NOT IAIN Ambon).
  */
-export type KomisariatCampus =
-  | 'Universitas Pattimura'
-  | 'UKIM'
-  | 'UIN A. M. Sangadji';
+export type KomisariatCampus = string;
 
 export type OrganizationScope = 'wilayah' | 'komisariat';
 
 export interface DivisionItem {
   id: string;
-  code: 'EDU' | 'ENT' | 'ART' | 'COM' | 'ENV';
+  code: string;
   name: CanonicalDivisionName;
   order: number;
   summary: string;
@@ -154,6 +142,7 @@ export interface GalleryItem {
   durationOrResolution: string;
   visualTheme: 'coastal' | 'qris' | 'mangrove' | 'leadership' | 'cultural';
   imageUrl?: string;
+  archivedMember?: Pick<MemberOfficer, 'name' | 'role' | 'unitName' | 'photoConsent' | 'portraitKey'>;
 }
 
 export interface GalleryAlbum {
@@ -168,6 +157,7 @@ export interface GalleryAlbum {
   items: GalleryItem[];
   featured?: boolean;
   usedByPostSlug?: string;
+  archivePeriod?: string;
 }
 
 export interface MemberOfficer {
@@ -180,6 +170,9 @@ export interface MemberOfficer {
   role: string;
   divisionId?: string;
   divisionName?: CanonicalDivisionName | 'Pengurus Inti';
+  assignment?: 'core' | 'division' | 'regional-team';
+  teamId?: string;
+  teamName?: string;
   major: string;
   period: string;
   bio: string;

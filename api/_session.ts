@@ -1,11 +1,6 @@
 import { createHash, createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
-
-// Single-admin session auth for the CMS write path.
-// Password lives only in the ADMIN_PASSWORD env var (server-side, e.g.
-// Vercel env). A successful login sets an httpOnly cookie whose value is
-// "<expiry>.<hmac>". The HMAC key is SESSION_SECRET when set; otherwise it
-// is derived from the password with scrypt, so a stolen cookie cannot be
-// brute-forced cheaply and rotating either secret invalidates all sessions.
+import { ADMIN_PAGES, type AdminUserPublic, type UserPermissions } from '../src/utils/accessControl.js';
+import { findUserById, findUserByUsername, publicUser, verifyPassword, type AdminUserRecord } from './_users.js';
 
 export interface ApiRequestLike {
   method?: string;
@@ -28,7 +23,17 @@ export function getAdminPassword(): string {
 }
 
 export function isAdminConfigured(): boolean {
-  return getAdminPassword().length >= MIN_PASSWORD_LENGTH;
+  return getAdminPassword().length >= MIN_PASSWORD_LENGTH ||
+    Boolean(process.env.DATABASE_URL && process.env.SESSION_SECRET);
+}
+
+export function bootstrapUser(): AdminUserRecord {
+  return {
+    id: 'bootstrap', username: 'admin', name: 'Super Admin', role: 'Super Admin', active: true,
+    permissions: Object.fromEntries(ADMIN_PAGES.map(({ id }) => [id, ['view', 'create', 'edit', 'delete']])) as UserPermissions,
+    password_hash: '',
+    session_version: Number.parseInt(createHash('sha256').update(getAdminPassword()).digest('hex').slice(0, 12), 16),
+  };
 }
 
 let derivedKeyCache: { fingerprint: string; key: Buffer } | null = null;
@@ -115,9 +120,23 @@ export function isSameOrigin(req: ApiRequestLike): boolean {
   }
 }
 
-export function passwordMatches(input: unknown): boolean {
+export function passwordMatches(input: unknown, username: unknown = ''): boolean {
+  if (typeof username !== 'string' || !['', 'admin'].includes(username.trim().toLowerCase())) return false;
+  if (getAdminPassword().length < MIN_PASSWORD_LENGTH) return false;
   if (typeof input !== 'string' || input.length === 0) return false;
   return safeEqual(input, getAdminPassword());
+}
+
+export async function authenticateUser(
+  username: unknown, password: unknown,
+  lookup: (username: string) => Promise<AdminUserRecord | null> = findUserByUsername,
+): Promise<AdminUserRecord | null> {
+  if (passwordMatches(password, username)) return bootstrapUser();
+  if (typeof username !== 'string') return null;
+  const normalized = username.trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]{2,63}$/.test(normalized) || ['admin', 'bootstrap'].includes(normalized)) return null;
+  const candidate = await lookup(normalized);
+  return candidate?.active && await verifyPassword(password, candidate.password_hash) ? candidate : null;
 }
 
 function cookieValue(req: ApiRequestLike): string | null {
@@ -130,15 +149,30 @@ function cookieValue(req: ApiRequestLike): string | null {
   return null;
 }
 
-export function hasValidSession(req: ApiRequestLike): boolean {
-  if (!getAdminPassword()) return false;
+export function createSessionToken(user: Pick<AdminUserRecord, 'id' | 'session_version'>, expiry = Date.now() + SESSION_MS): string {
+  const payload = Buffer.from(JSON.stringify({ id: user.id, version: user.session_version, expiry })).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+
+export async function getSessionUser(
+  req: ApiRequestLike, lookup: (id: string) => Promise<AdminUserRecord | null> = findUserById,
+): Promise<AdminUserPublic | null> {
+  if (!isAdminConfigured()) return null;
   const value = cookieValue(req);
-  if (!value) return false;
-  const [expiry, signature] = value.split('.');
-  if (!expiry || !signature) return false;
-  const exp = Number(expiry);
-  if (!Number.isFinite(exp) || exp <= Date.now()) return false;
-  return safeEqual(signature, sign(expiry));
+  if (!value || value.length > 2048) return null;
+  const parts = value.split('.');
+  if (parts.length !== 2 || !parts[0] || !safeEqual(parts[1], sign(parts[0]))) return null;
+  let payload: { id: string; version: number; expiry: number };
+  try {
+    payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+  } catch { return null; }
+  if (!payload || typeof payload.id !== 'string' || !Number.isSafeInteger(payload.version) ||
+      !Number.isSafeInteger(payload.expiry) || payload.expiry <= Date.now()) return null;
+  const user = payload.id === 'bootstrap'
+    ? (getAdminPassword().length >= MIN_PASSWORD_LENGTH ? bootstrapUser() : null)
+    : await lookup(payload.id);
+  if (!user?.active || user.session_version !== payload.version) return null;
+  return publicUser(user);
 }
 
 function secureFlag(req: ApiRequestLike): string {
@@ -151,9 +185,10 @@ function secureFlag(req: ApiRequestLike): string {
   return isLocal && proto !== 'https' ? '' : '; Secure';
 }
 
-export function setSessionCookie(res: ApiResponseLike, req: ApiRequestLike): void {
-  const expiry = String(Date.now() + SESSION_MS);
-  const value = `${expiry}.${sign(expiry)}`;
+export function setSessionCookie(
+  res: ApiResponseLike, req: ApiRequestLike, user: Pick<AdminUserRecord, 'id' | 'session_version'>,
+): void {
+  const value = createSessionToken(user);
   res.setHeader(
     'Set-Cookie',
     `${COOKIE_NAME}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(
@@ -173,12 +208,12 @@ export function parseBody(req: ApiRequestLike): Record<string, unknown> {
   if (typeof req.body === 'string') {
     try {
       const parsed = JSON.parse(req.body);
-      return parsed && typeof parsed === 'object' ? parsed : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     } catch {
       return {};
     }
   }
-  return req.body && typeof req.body === 'object'
+  return req.body && typeof req.body === 'object' && !Array.isArray(req.body)
     ? (req.body as Record<string, unknown>)
     : {};
 }

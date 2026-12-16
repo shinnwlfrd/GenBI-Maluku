@@ -8,3 +8,5 @@ figcraft-prototype
 shots
 GenBI-Hover.zip
 .env.local
+tests
+scripts/admin-management.browser.js

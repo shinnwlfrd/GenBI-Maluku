@@ -5,14 +5,15 @@ import {
   isSameOrigin,
   loginRateLimit,
   parseBody,
-  passwordMatches,
   recordLoginFailure,
   recordLoginSuccess,
   setSessionCookie,
+  authenticateUser,
 } from '../_session.js';
+import { publicUser } from '../_users.js';
 
-// POST /api/admin/login { password } -> httpOnly session cookie
 export default async function handler(req: ApiRequestLike, res: ApiResponseLike) {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
@@ -30,12 +31,17 @@ export default async function handler(req: ApiRequestLike, res: ApiResponseLike)
       .status(429)
       .json({ error: 'Terlalu banyak percobaan masuk. Coba lagi nanti.' });
   }
-  const { password } = parseBody(req);
-  if (!passwordMatches(password)) {
-    recordLoginFailure(req);
-    return res.status(401).json({ error: 'Kata sandi salah.' });
+  const { password, username = '' } = parseBody(req);
+  try {
+    const user = await authenticateUser(username, password);
+    if (!user) {
+      recordLoginFailure(req);
+      return res.status(401).json({ error: 'Nama pengguna atau kata sandi salah.' });
+    }
+    recordLoginSuccess(req);
+    setSessionCookie(res, req, user);
+    return res.status(200).json({ loggedIn: true, user: publicUser(user) });
+  } catch {
+    return res.status(503).json({ error: 'Layanan masuk tidak tersedia.' });
   }
-  recordLoginSuccess(req);
-  setSessionCookie(res, req);
-  return res.status(200).json({ loggedIn: true });
 }

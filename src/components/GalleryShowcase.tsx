@@ -11,13 +11,25 @@ import {
   Download,
 } from 'lucide-react';
 import { GalleryAlbum, GalleryItem, VisualTheme } from '../types';
-import { getThemeBlurDataUrl, getThemeImageUrl } from '../utils/mediaRegistry';
+import { getExplicitOfficerImageUrl, getThemeBlurDataUrl, getThemeImageUrl } from '../utils/mediaRegistry';
 import {
   formatIndonesianDate,
   GalleryBentoLayout,
   getGalleryBentoLayout,
 } from '../utils/cmsLogic';
 import { LazyImage } from './DesignSystemUI';
+
+function galleryItemSource(item: GalleryItem | undefined, theme: VisualTheme): string {
+  if (!item?.archivedMember) return getThemeImageUrl(theme, item?.imageUrl);
+  if (!item.archivedMember.photoConsent) return '';
+  return getExplicitOfficerImageUrl({ photoUrl: item.imageUrl, portraitKey: item.archivedMember.portraitKey }) ?? '';
+}
+
+const ArchivePlaceholder: React.FC<{ name: string }> = ({ name }) => (
+  <div className="flex h-full min-h-16 w-full items-center justify-center bg-navy-900 text-white" aria-label={`Foto ${name} tidak ditampilkan`}>
+    <span className="text-2xl font-bold">{name.split(/\s+/).slice(0, 2).map(part => part[0]).join('')}</span>
+  </div>
+);
 
 const GalleryFallbackArt: React.FC<{ theme: VisualTheme }> = ({ theme }) => {
   switch (theme) {
@@ -73,7 +85,7 @@ const GalleryAlbumTile: React.FC<{
 }> = ({ album, layout, onSelect, className = '' }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const firstItem = album.items[0];
-  const resolvedSrc = getThemeImageUrl(album.visualTheme, firstItem?.imageUrl);
+  const resolvedSrc = galleryItemSource(firstItem, album.visualTheme);
 
   useEffect(() => {
     setImgFailed(false);
@@ -107,7 +119,7 @@ const GalleryAlbumTile: React.FC<{
             className="w-full h-full object-cover"
             onError={() => setImgFailed(true)}
           />
-        ) : (
+        ) : firstItem?.archivedMember ? <ArchivePlaceholder name={firstItem.title} /> : (
           <GalleryFallbackArt theme={album.visualTheme} />
         )}
       </div>
@@ -299,7 +311,7 @@ export const GalleryAlbumLightbox: React.FC<{
 
   if (!activeAlbum || !activeItem) return null;
 
-  const resolvedSrc = getThemeImageUrl(activeItem.visualTheme, activeItem.imageUrl);
+  const resolvedSrc = galleryItemSource(activeItem, activeItem.visualTheme);
   const hasMultipleItems = activeAlbum.items.length > 1;
 
   const goPrevItem = () => {
@@ -339,7 +351,7 @@ export const GalleryAlbumLightbox: React.FC<{
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <a
+          {resolvedSrc && <a
             href={resolvedSrc}
             download={`genbi-maluku-${activeAlbum.id}-${activeItem.id}.jpg`}
             target="_blank"
@@ -349,10 +361,11 @@ export const GalleryAlbumLightbox: React.FC<{
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline whitespace-nowrap">Unduh</span>
-          </a>
+          </a>}
 
           <button
             type="button"
+            disabled={!resolvedSrc}
             onClick={() => setIsZoomed((prev) => !prev)}
             aria-pressed={isZoomed}
             aria-label={isZoomed ? 'Kembalikan ukuran foto' : 'Perbesar detail foto'}
@@ -414,7 +427,7 @@ export const GalleryAlbumLightbox: React.FC<{
             />
           ) : (
             <div className="w-[min(86vw,780px)] aspect-video">
-              <GalleryFallbackArt theme={activeItem.visualTheme} />
+               {activeItem.archivedMember ? <ArchivePlaceholder name={activeItem.title} /> : <GalleryFallbackArt theme={activeItem.visualTheme} />}
             </div>
           )}
 
@@ -507,7 +520,7 @@ export const GalleryAlbumLightbox: React.FC<{
             >
               {activeAlbum.items.map((thumbItem, idx) => {
                 const isSelected = idx === activeItemIdx;
-                const thumbSrc = getThemeImageUrl(thumbItem.visualTheme, thumbItem.imageUrl);
+                const thumbSrc = galleryItemSource(thumbItem, thumbItem.visualTheme);
                 return (
                   <button
                     key={thumbItem.id}
@@ -522,7 +535,7 @@ export const GalleryAlbumLightbox: React.FC<{
                         : 'opacity-45 hover:opacity-90 hover:scale-[1.03] ring-1 ring-white/15'
                     }`}
                   >
-                    <LazyImage
+                    {thumbSrc ? <LazyImage
                       src={thumbSrc}
                       blurDataUrl={getThemeBlurDataUrl(thumbItem.visualTheme)}
                       alt=""
@@ -532,7 +545,7 @@ export const GalleryAlbumLightbox: React.FC<{
                       referrerPolicy="no-referrer"
                       containerClassName="w-full h-full"
                       className="w-full h-full object-cover"
-                    />
+                    /> : <ArchivePlaceholder name={thumbItem.title} />}
                   </button>
                 );
               })}

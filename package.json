@@ -10,7 +10,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "db:seed": "tsx scripts/export-seed.ts > db/seed.sql",
-    "test": "node --import tsx --test src/utils/cmsLogic.test.ts"
+    "test": "node --import tsx --test \"src/utils/*.test.ts\" \"tests/api/*.test.ts\""
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

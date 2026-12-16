@@ -69,8 +69,8 @@ const PrivacyPolicyPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('./components/PublicPagesPart2').then((m) => ({ default: m.NotFoundPage }))
 );
-const AdminCMSPage = lazy(() =>
-  import('./components/AdminCMSPage').then((m) => ({ default: m.AdminCMSPage }))
+const AdminPortal = lazy(() =>
+  import('./components/AdminPortal').then((m) => ({ default: m.AdminPortal }))
 );
 
 class RouteErrorBoundary extends React.Component<
@@ -207,7 +207,7 @@ export default function App() {
   // Single Source of Truth State shared between Admin CMS and Public Pages.
   // Loaded once from localStorage (admin edits survive reload on this browser;
   // Neon Postgres via /api/content is the shared source once DATABASE_URL is set).
-  const [storedCms] = useState<StoredCmsState | null>(loadStoredCmsState);
+  const [storedCms] = useState<StoredCmsState | null>(null);
   const [posts, setPosts] = useState<PostItem[]>(storedCms?.posts ?? INITIAL_POSTS);
   const [programs, setPrograms] = useState<ProgramItem[]>(
     storedCms?.programs ?? INITIAL_PROGRAMS
@@ -232,24 +232,6 @@ export default function App() {
     storedCms?.subscribers ?? INITIAL_NEWSLETTER_SUBSCRIBERS
   );
 
-  // Persist admin-editable state locally so changes survive a reload.
-  useEffect(() => {
-    try {
-      const state: StoredCmsState = {
-        savedAt: Date.now(),
-        posts,
-        programs,
-        galleryAlbums,
-        members,
-        scholarship,
-        auditLogs,
-        subscribers,
-      };
-      window.localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Storage full/blocked: app keeps working from memory.
-    }
-  }, [posts, programs, galleryAlbums, members, scholarship, auditLogs, subscribers]);
   const [stats, setStats] = useState<ImpactStat[]>(INITIAL_IMPACT_STATS);
 
   // Shared source of truth: pull the CMS document from Neon via /api/content
@@ -266,8 +248,6 @@ export default function App() {
         if (!res.ok) return;
         const payload = await res.json();
         if (cancelled || payload?.source !== 'neon') return;
-        const updatedAt = payload.updatedAt ? Date.parse(payload.updatedAt) : NaN;
-        if (!Number.isNaN(updatedAt) && updatedAt <= (storedCms?.savedAt ?? 0)) return;
         const d = payload.data;
         if (!d || !Array.isArray(d.posts) || !d.scholarship) return;
         setPosts(d.posts);
@@ -277,8 +257,8 @@ export default function App() {
         setScholarship(d.scholarship);
         if (Array.isArray(d.auditLogs)) setAuditLogs(d.auditLogs);
         if (Array.isArray(d.subscribers)) setSubscribers(d.subscribers);
-        if (Array.isArray(d.divisions) && d.divisions.length) setDivisions(d.divisions);
-        if (Array.isArray(d.orgUnits) && d.orgUnits.length) {
+        if (Array.isArray(d.divisions)) setDivisions(d.divisions);
+        if (Array.isArray(d.orgUnits)) {
           // Fill newer fields (e.g. jargon) from the bundled seed when the
           // stored Neon document predates them.
           setOrgUnits(
@@ -289,9 +269,9 @@ export default function App() {
             }))
           );
         }
-        if (Array.isArray(d.events) && d.events.length) setEvents(d.events);
-        if (Array.isArray(d.partners) && d.partners.length) setPartners(d.partners);
-        if (Array.isArray(d.stats) && d.stats.length) setStats(d.stats);
+        if (Array.isArray(d.events)) setEvents(d.events);
+        if (Array.isArray(d.partners)) setPartners(d.partners);
+        if (Array.isArray(d.stats)) setStats(d.stats);
       } catch {
         // Intentionally silent: offline/API-down must never break the site.
       } finally {
@@ -680,34 +660,19 @@ export default function App() {
 
     if (currentPath === '/admin') {
       return (
-        <AdminCMSPage
-          posts={posts}
-          programs={programs}
-          divisions={divisions}
-          orgUnits={orgUnits}
-          members={members}
-          galleryAlbums={galleryAlbums}
-          scholarship={scholarship}
-          auditLogs={auditLogs}
-          subscribers={subscribers}
-          currentRole={currentRole}
-          referenceDate={referenceDate}
-          onChangeRole={setCurrentRole}
-          onChangeReferenceDate={setReferenceDate}
-          onUpdatePostStatus={handleUpdatePostStatus}
-          onCreatePost={handleCreatePost}
-          onUpdateScholarship={handleUpdateScholarship}
-          onAddMember={handleAddMember}
-          onUpdateMemberPhoto={handleUpdateMemberPhoto}
-          onAddProgram={handleAddProgram}
-          onDeleteMedia={handleDeleteMedia}
-          onUpdateSubscriberStatus={handleUpdateSubscriberStatus}
-          onDeleteSubscriber={handleDeleteSubscriber}
-          onExportSubscribersCsv={handleExportSubscribersCsv}
-          events={events}
-          partners={partners}
-          stats={stats}
-          onResetData={handleResetCmsData}
+        <AdminPortal
+          onPublished={document => {
+            setPosts(document.posts);
+            setPrograms(document.programs);
+            setDivisions(document.divisions);
+            setOrgUnits(document.orgUnits);
+            setMembers(document.members);
+            setGalleryAlbums(document.galleryAlbums);
+            setScholarship(document.scholarship);
+            setEvents(document.events);
+            setPartners(document.partners);
+            setStats(document.stats);
+          }}
           onNavigate={handleNavigate}
         />
       );

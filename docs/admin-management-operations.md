@@ -1,0 +1,73 @@
+# Admin management: operasi dan verifikasi
+
+## Fitur
+
+- Dashboard menggunakan jumlah konten yang tersedia bagi pengguna, bukan angka buatan atau klaim keanggotaan terverifikasi.
+- Master data menyediakan tambah, baca, edit, dan hapus komisariat, divisi, kategori berita, kategori agenda, serta tim wilayah.
+- Pengurus inti tidak memilih divisi. Anggota wilayah memilih tim, termasuk Kehumasan dan Tim Media. Data lama tetap dipertahankan; label historis tidak dihapus secara diam-diam.
+- Halaman Agenda menyediakan tambah, edit, hapus, dan validasi tanggal.
+- Super Admin mengelola akun, kata sandi, status aktif, serta matriks lihat/tambah/ubah/hapus per halaman. Pengelolaan akun tidak dapat didelegasikan ke peran non-Super Admin.
+- Draf kepengurusan dimulai dengan periode dan susunan kosong. Master, konten, akun, dan media kegiatan tidak disalin ulang atau dihapus.
+- Aktivasi memeriksa draf di server, mengarsipkan susunan lama per periode, membuat album kategori **Arsip Kepengurusan**, dan mengganti susunan aktif dalam satu penyimpanan bersyarat.
+- Arsip menyimpan salinan data anggota. Galeri publik hanya menampilkan foto dengan persetujuan, atau inisial ketika foto tidak tersedia.
+
+## Persiapan rilis
+
+Implementasi berada di branch `feat/admin-management`. Tidak ada migrasi atau deploy produksi yang dijalankan.
+
+1. Buat cadangan database yang dituju melalui fasilitas penyedia database.
+2. Terapkan `db/schema.sql` yang diperbarui. Perubahan menambahkan `admin_users` dan fungsi mutasinya, serta memperbarui pemicu versi konten. **Jangan jalankan seed.**
+3. Pertahankan `DATABASE_URL`, `ADMIN_PASSWORD`, dan `SESSION_SECRET` hanya di server. Nilai rahasia tidak boleh memakai awalan `VITE_`.
+4. Deploy kode setelah schema tersedia. Login lama sengaja tidak diterima lagi; masuk ulang memakai username bootstrap `admin` dan kata sandi server yang sudah dikonfigurasi.
+5. Buat akun bernama, uji login dan izin menggunakan akun tersebut. Username `admin` dan `bootstrap` dicadangkan; akun bootstrap tidak dapat diubah dari UI.
+6. Uji simpan dan penolakan konflik dengan dua sesi terhadap database uji sebelum mengaktifkan periode sungguhan.
+
+Perubahan akun menaikkan revisi sesi. Akun yang dinonaktifkan, dihapus, atau diubah tidak dapat terus menggunakan sesi lama. Pembaruan/hapus memakai revisi akun yang dibaca saat editor dibuka; konflik meminta pemuatan ulang, bukan menimpa pencabutan izin.
+
+## Cara menyimpan dan menangani konflik
+
+- Master, konten, dan draf memakai tombol **Simpan perubahan** pada bagian atas panel.
+- Akun pengguna disimpan langsung melalui formulir pengelolaan pengguna.
+- Konflik versi CMS mempertahankan perubahan lokal. Catat perubahan yang ingin dipertahankan, lalu **Muat ulang data** dan terapkan ulang pada data terbaru.
+- Muat ulang data menutup editor lama supaya formulir lama tidak memperoleh versi server baru secara diam-diam.
+- Aktivasi menyimpan perubahan draf terlebih dahulu, lalu server mengaktifkan versi tersebut. Konflik pada langkah mana pun membatalkan aktivasi; tidak ada arsip sebagian.
+- Master dan album galeri yang masih dipakai tidak dapat dihapus. Referensi tersembunyi tetap diperiksa di server meskipun pengguna tidak memiliki izin melihat data pemakainya.
+
+## Pengujian
+
+```text
+npm test
+npm run lint
+npm run build
+```
+
+`npm test` mencakup seluruh tes utilitas dan `tests/api/*.test.ts`; tes tidak ditempatkan di folder endpoint serverless.
+
+Pengujian browser tersimpan di `scripts/admin-management.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
+
+Prasyarat: dev server pada `http://localhost:3000` dan hasil build pada preview `http://localhost:4173`.
+Script memakai fixture bawaan yang diberi nama pengujian dan respons API tiruan. Tidak ada permintaan yang mengubah database produksi.
+
+Alur yang diperiksa:
+- Login, dashboard, keluar.
+- CRUD lima jenis master; penolakan hapus master yang masih dipakai.
+- Perubahan status beberapa berita dalam satu operasi.
+- Penutupan editor lama setelah memuat ulang data server.
+- CRUD agenda, divisi opsional, serta penolakan tanggal selesai sebelum tanggal mulai.
+- CRUD periode/draf anggota; penugasan inti dan tim; persetujuan foto tidak dicentang otomatis.
+- Konflik simpan mempertahankan draf; aktivasi dan jumlah anggota arsip tetap utuh.
+- Galeri arsip publik membuka dan menutup lightbox.
+- Anggota baru tanpa unggahan foto menggunakan inisial, bukan foto orang lain.
+- Layout pada lebar 375, 812, dan 1440 piksel.
+- Divisi kosong menonaktifkan formulir program dengan petunjuk pemulihan.
+
+Tes API menggunakan handler asli dengan dependensi penyimpanan terisolasi. Tes tersebut memeriksa autentikasi, penolakan izin langsung, validasi, penyimpanan CAS, arsip, proyeksi publik, hash kata sandi, dan revisi akun.
+
+## Batas verifikasi dan batas operasional
+
+- SQL dan persaingan transaksi belum diuji pada PostgreSQL sungguhan. Perlu uji database terpisah sebelum rilis produksi.
+- Foto tetap disimpan dalam dokumen CMS, bukan penyimpanan objek baru. Banyak unggahan dapat memperbesar dokumen dan permintaan simpan.
+- Untuk akun yang hanya dapat mengelola master, simpan penggantian nama kategori satu per satu. Kategori lama menggunakan nama sebagai referensi; penggantian nama massal memerlukan ID kategori stabil.
+- Pembatasan percobaan login tetap bersifat per-instans server; tidak ditambahkan penyimpanan rate limit terdistribusi.
+- Build masih mengeluarkan peringatan ukuran chunk utama. Angka performa lapangan dan Lighthouse tidak diukur.
+- Data contoh yang sudah ada tidak diubah menjadi klaim keanggotaan terverifikasi oleh fitur ini.

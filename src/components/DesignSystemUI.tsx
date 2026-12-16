@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { CategoryBadge, MemberOfficer, PartnerItem, VisualTheme } from '../types';
 import {
   DEFAULT_BLUR_DATA_URL,
-  getOfficerImageUrl,
+  getExplicitOfficerImageUrl,
   getPartnerLogoUrl,
   getThemeBlurDataUrl,
   getThemeImageUrl,
@@ -648,7 +648,7 @@ export const OfficerAvatar: React.FC<{
     .map((n) => n[0]?.toUpperCase())
     .join('');
 
-  const src = member.photoConsent ? getOfficerImageUrl(member) : '';
+  const src = member.photoConsent ? getExplicitOfficerImageUrl(member) ?? '' : '';
 
   if (!member.photoConsent || imgFailed || !src) {
     return (
@@ -695,7 +695,7 @@ export const OfficerPortraitFrame: React.FC<{
         .map((n) => n[0]?.toUpperCase())
         .join('');
 
-  const src = member && member.photoConsent ? getOfficerImageUrl(member) : '';
+  const src = member?.photoConsent ? getExplicitOfficerImageUrl(member) ?? '' : '';
 
   if (!member || !member.photoConsent || imgFailed || !src) {
     return (
@@ -705,7 +705,7 @@ export const OfficerPortraitFrame: React.FC<{
       >
         <span className="text-2xl font-display font-bold tracking-wide">{initials}</span>
         <span className="text-xs text-white/70 font-medium px-3 text-center">
-          {member ? 'Foto menunggu persetujuan' : 'Menunggu pembaruan'}
+          {member ? (member.photoConsent ? 'Foto belum tersedia' : 'Foto tidak ditampilkan') : 'Menunggu pembaruan'}
         </span>
       </div>
     );
