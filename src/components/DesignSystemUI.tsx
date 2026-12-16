@@ -61,11 +61,11 @@ type ButtonVariant = 'primary' | 'outline' | 'accent' | 'ghost' | 'link';
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-700 text-white hover:bg-brand-800 px-5 py-2.5 min-h-11 rounded-lg shadow-2xs',
+    'bg-navy-900 text-white hover:bg-navy-800 px-5 py-2.5 min-h-11 rounded-lg shadow-2xs',
   outline:
-    'border-2 border-brand-700 text-brand-700 hover:bg-brand-700/5 px-5 py-2.5 min-h-11 rounded-lg',
+    'border-2 border-navy-900 text-navy-900 hover:bg-navy-900/5 px-5 py-2.5 min-h-11 rounded-lg',
   accent:
-    'bg-gold-500 text-ink hover:bg-gold-600 px-5 py-2.5 min-h-11 rounded-lg shadow-2xs',
+    'bg-brand-700 text-white hover:bg-brand-800 px-5 py-2.5 min-h-11 rounded-lg shadow-2xs',
   ghost:
     'bg-surface text-ink hover:bg-line px-4 py-2 min-h-11 rounded-lg',
   link:

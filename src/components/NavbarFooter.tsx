@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-brand-700 text-white border-b border-brand-800 shadow-2xs">
+    <header className="sticky top-0 z-40 bg-navy-900 text-white border-b border-navy-800 shadow-2xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 lg:px-8 h-16 flex items-center justify-between gap-6 md:gap-8">
         {/* Zone 1: Consistent Serif Wordmark */}
         <AppLink
@@ -98,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           <AppLink
             to="/#bantuan-pendidikan"
             onNavigate={handleNav}
-            className="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-brand-700 hover:bg-brand-100 hover-btn-glide shadow-2xs hover:shadow-sm whitespace-nowrap shrink-0"
+            className="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy-900 hover:bg-navy-100 hover-btn-glide shadow-2xs hover:shadow-sm whitespace-nowrap shrink-0"
           >
             Info Bantuan Pendidikan
           </AppLink>
@@ -178,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           zona bebas jempol, dan aman terhadap area gestur perangkat. */}
       <nav
         aria-label="Navigasi bawah seluler"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-brand-700 text-white lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy-900 text-white lg:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="grid grid-cols-5">

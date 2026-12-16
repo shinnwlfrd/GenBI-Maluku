@@ -17,11 +17,11 @@
   --color-teal-600: #0040A0;
   --color-teal-700: #01378F;
   --color-teal-100: #E3EBFA;
-  --color-paper: #FAF8F5;
-  --color-surface: #F1EDE6;
-  --color-line: #E0DACD;
-  --color-ink: #2B2620;
-  --color-ink-muted: #6E665E;
+  --color-paper: #FFFFFF;
+  --color-surface: #EEF3FD;
+  --color-line: #D8E2F2;
+  --color-ink: #16233F;
+  --color-ink-muted: #5B6B84;
   --color-danger: #C0392B;
   --color-danger-100: #FDEDEC;
   --color-success: #2E7D32;
@@ -129,10 +129,9 @@
 .hero-strive-surface {
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(ellipse 68% 58% at 88% 12%, rgba(212, 160, 23, 0.13), transparent 62%),
-    radial-gradient(ellipse 60% 55% at 8% 88%, rgba(122, 31, 43, 0.07), transparent 60%),
-    radial-gradient(ellipse 46% 42% at 52% 28%, rgba(11, 107, 116, 0.05), transparent 60%),
-    linear-gradient(180deg, #FAF8F5 0%, #F7F3EC 68%, #F4EFE7 100%);
+    radial-gradient(ellipse 68% 58% at 88% 12%, rgba(0, 64, 160, 0.10), transparent 62%),
+    radial-gradient(ellipse 60% 55% at 8% 88%, rgba(192, 0, 0, 0.06), transparent 60%),
+    linear-gradient(180deg, #FFFFFF 0%, #F5F8FF 68%, #EEF3FD 100%);
 }
 
 @keyframes lightbox-overlay-in {

@@ -320,10 +320,10 @@ export const HomePage: React.FC<HomePageProps> = ({
     <>
       {/* CONDITIONAL TOP STRIP FOR OPEN SCHOLARSHIP */}
       {scholarshipActive && (
-        <div className="bg-navy-900 text-paper py-2.5 px-4 sm:px-6 md:px-8">
+        <div className="bg-brand-700 text-paper py-2.5 px-4 sm:px-6 md:px-8">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 text-[11px] lg:text-[13px]">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-gold-500 sm:text-xs">
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-white sm:text-xs">
                 <span className="sm:hidden">Pengumuman</span>
                 <span className="hidden sm:inline">Pengumuman Prioritas</span>
               </span>
@@ -341,7 +341,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={onOpenScholarshipModal}
-              className="shrink-0 cursor-pointer text-left font-semibold whitespace-nowrap text-gold-500 hover-link-underline"
+              className="shrink-0 cursor-pointer text-left font-semibold whitespace-nowrap text-white hover-link-underline"
             >
               <span className="hidden sm:inline">Lihat informasi pendaftaran →</span>
               <span className="sm:hidden">Info →</span>
@@ -386,7 +386,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <AppLink
                     to="/#bantuan-pendidikan"
                     onNavigate={onNavigate}
-                    className="group px-5 sm:px-6 py-3 rounded-xl text-sm font-semibold bg-brand-700 text-white hover:bg-brand-800 hover-btn-glide shadow-sm hover:shadow-md inline-flex items-center gap-2"
+                    className="group px-5 sm:px-6 py-3 rounded-xl text-sm font-semibold bg-navy-900 text-white hover:bg-navy-800 hover-btn-glide shadow-sm hover:shadow-md inline-flex items-center gap-2"
                   >
                     {scholarshipActive
                       ? 'Info Bantuan Pendidikan BI'
@@ -397,7 +397,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <AppLink
                     to="/tentang"
                     onNavigate={onNavigate}
-                    className="px-5 sm:px-6 py-3 rounded-xl text-sm font-semibold border-2 border-brand-700 text-brand-700 bg-white/75 hover:bg-brand-700/5 hover-btn-glide"
+                    className="px-5 sm:px-6 py-3 rounded-xl text-sm font-semibold border-2 border-navy-900 text-navy-900 bg-white hover:bg-navy-100 hover-btn-glide"
                   >
                     Tentang GenBI Maluku
                   </AppLink>
