@@ -69,7 +69,8 @@ const GalleryAlbumTile: React.FC<{
   album: GalleryAlbum;
   layout: GalleryBentoLayout;
   onSelect: (album: GalleryAlbum) => void;
-}> = ({ album, layout, onSelect }) => {
+  className?: string;
+}> = ({ album, layout, onSelect, className = '' }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const firstItem = album.items[0];
   const resolvedSrc = getThemeImageUrl(album.visualTheme, firstItem?.imageUrl);
@@ -92,7 +93,7 @@ const GalleryAlbumTile: React.FC<{
       aria-label={`Buka album kegiatan: ${album.title} (${album.items.length} item)`}
       className={`group relative block w-full text-left overflow-hidden rounded-2xl bg-navy-900 ring-1 ring-black/10 shadow-xs hover:-translate-y-0.5 hover:shadow-xl hover:ring-brand-700/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus-visible:ring-offset-paper transition-[box-shadow,transform] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
         layout.isFeatured ? 'min-h-[300px] sm:min-h-[260px]' : 'min-h-[240px] sm:min-h-0'
-      } ${layout.spanClasses}`}
+      } ${layout.spanClasses} ${className}`}
     >
       <div className="gallery-zoom-media absolute inset-0 w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] group-focus-visible:scale-[1.035] will-change-transform">
         {!imgFailed && resolvedSrc ? (
@@ -166,6 +167,37 @@ export const GalleryAlbumGrid: React.FC<{
   compact?: boolean;
   onResetFilters?: () => void;
 }> = ({ albums, onSelectAlbum, compact = false, onResetFilters }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Galeri beranda di mobile: satu baris yang bergeser otomatis; berhenti
+  // saat disentuh/difokuskan dan menghormati reduced motion.
+  useEffect(() => {
+    if (!compact) return;
+    const el = scrollRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let paused = false;
+    const pause = () => { paused = true; };
+    const resume = () => { paused = false; };
+    el.addEventListener('pointerenter', pause);
+    el.addEventListener('pointerleave', resume);
+    el.addEventListener('focusin', pause);
+    el.addEventListener('focusout', resume);
+    const id = window.setInterval(() => {
+      if (paused || document.hidden || window.innerWidth >= 640) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      const next = el.scrollLeft + el.clientWidth * 0.8;
+      el.scrollTo({ left: next >= max - 8 ? 0 : next, behavior: 'smooth' });
+    }, 4500);
+    return () => {
+      window.clearInterval(id);
+      el.removeEventListener('pointerenter', pause);
+      el.removeEventListener('pointerleave', resume);
+      el.removeEventListener('focusin', pause);
+      el.removeEventListener('focusout', resume);
+    };
+  }, [compact]);
+
   if (albums.length === 0) {
     return (
       <div className="rounded-2xl border border-line bg-white px-6 py-12 text-center space-y-3">
@@ -192,10 +224,13 @@ export const GalleryAlbumGrid: React.FC<{
 
   return (
     <div
-      className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 lg:grid-cols-12 grid-flow-dense gap-4 sm:gap-5 md:gap-6 transition-[gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      ref={scrollRef}
+      tabIndex={compact ? 0 : undefined}
+      aria-label={compact ? 'Galeri kegiatan pilihan, geser untuk menelusuri' : undefined}
+      className={`transition-[gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         compact
-          ? 'sm:auto-rows-[230px] md:auto-rows-[235px] lg:auto-rows-[210px]'
-          : 'sm:auto-rows-[250px] md:auto-rows-[245px] lg:auto-rows-[225px] xl:auto-rows-[245px]'
+          ? 'flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 sm:grid sm:grid-cols-2 sm:snap-none sm:overflow-visible sm:pb-0 sm:auto-rows-[230px] md:grid-cols-12 md:auto-rows-[235px] lg:grid-cols-12 lg:auto-rows-[210px]'
+          : 'grid grid-flow-dense grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 sm:auto-rows-[250px] md:grid-cols-12 md:gap-6 md:auto-rows-[245px] lg:grid-cols-12 lg:auto-rows-[225px] xl:auto-rows-[245px]'
       }`}
     >
       {albums.map((album, index) => (
@@ -204,6 +239,7 @@ export const GalleryAlbumGrid: React.FC<{
           album={album}
           layout={getGalleryBentoLayout(index, albums.length)}
           onSelect={onSelectAlbum}
+          className={compact ? 'min-w-[78%] shrink-0 snap-start sm:min-w-0' : ''}
         />
       ))}
     </div>

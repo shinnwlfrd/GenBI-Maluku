@@ -102,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
         </div>
 
         {/* Mobile Hamburger Button */}
-        <div className="flex lg:hidden items-center">
+        <div className="hidden items-center">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   PostItem,
   ProgramItem,
@@ -245,6 +245,35 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [activeOfficerId, setActiveOfficerId] = useState<string | null>(null);
   const activeOfficer = coreOfficers.find((o) => o.id === activeOfficerId) ?? null;
   const [activeHomeAlbumId, setActiveHomeAlbumId] = useState<string | null>(null);
+  const beritaScrollRef = useRef<HTMLDivElement>(null);
+
+  // Autoplay geser berita di mobile saja; berhenti saat disentuh/difokuskan,
+  // saat tab tersembunyi, dan bila pengguna memilih reduced motion.
+  useEffect(() => {
+    const el = beritaScrollRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let paused = false;
+    const pause = () => { paused = true; };
+    const resume = () => { paused = false; };
+    el.addEventListener('pointerenter', pause);
+    el.addEventListener('pointerleave', resume);
+    el.addEventListener('focusin', pause);
+    el.addEventListener('focusout', resume);
+    const id = window.setInterval(() => {
+      if (paused || document.hidden || window.innerWidth >= 1024) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      const next = el.scrollLeft + el.clientWidth * 0.8;
+      el.scrollTo({ left: next >= max - 8 ? 0 : next, behavior: 'smooth' });
+    }, 4500);
+    return () => {
+      window.clearInterval(id);
+      el.removeEventListener('pointerenter', pause);
+      el.removeEventListener('pointerleave', resume);
+      el.removeEventListener('focusin', pause);
+      el.removeEventListener('focusout', resume);
+    };
+  }, []);
 
   return (
     <>
@@ -338,7 +367,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Sekretaris in the middle, and Bendahara and Koordinator at the
                   back; hovering/focusing a figure lifts it above the row and
                   the nameplate below announces its name. */}
-              <div className="md:col-span-5 lg:col-span-6 flex h-full flex-col justify-between gap-3">
+              <div className="hidden md:col-span-5 md:flex lg:col-span-6 flex-col justify-between gap-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
                     Pengurus Inti Wilayah
@@ -404,6 +433,27 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </p>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Mobile-only: animasi figur khusus desktop diganti grid pengurus statis 2–3 kolom. */}
+              <div className="space-y-3 md:hidden">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                    Pengurus Wilayah
+                  </p>
+                  <p className="text-xs text-ink-muted font-medium">Periode 2026–2027</p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3">
+                  {coreOfficers.map((officer) => (
+                    <Card key={officer.id} className="overflow-hidden">
+                      <OfficerPortraitFrame member={officer} roleFallback={officer.role} />
+                      <div className="space-y-0.5 p-2.5">
+                        <p className="text-xs font-bold leading-tight text-ink">{officer.name}</p>
+                        <p className="text-[11px] font-medium leading-tight text-teal-700">{officer.role}</p>
+                      </div>
+                    </Card>
+                  ))}
                 </div>
               </div>
             </FadeInUp>
@@ -499,12 +549,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Dampak yang Terverifikasi
                 </h2>
               </div>
-              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <dl className="grid grid-cols-3 gap-3 sm:gap-6">
                 {verifiedStats.map((stat) => (
                   <div key={stat.id} className="border-t-2 border-gold-500/60 pt-4 space-y-1">
-                    <dd className="font-display text-3xl font-bold text-gold-500">{stat.value}</dd>
-                    <dt className="text-sm font-semibold text-white">{stat.label}</dt>
-                    <p className="text-xs text-white/60">{stat.period}</p>
+                    <dd className="font-display text-xl font-bold text-gold-500 sm:text-3xl">{stat.value}</dd>
+                    <dt className="text-xs font-semibold text-white sm:text-sm">{stat.label}</dt>
+                    <p className="text-[10px] text-white/60 sm:text-xs">{stat.period}</p>
                   </div>
                 ))}
               </dl>
@@ -525,7 +575,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             title="Frontliners, Agent of Changes, Future Leaders"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7">
+          <div className="grid grid-cols-3 gap-2 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
             {ROLE_PILLAR_CONFIGS.map((pillar, idx) => {
               const isThirdTabletSpan = idx === 2;
               return (
@@ -554,30 +604,30 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </div>
 
                     <div
-                      className={`p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5 ${
+                      className={`p-3 sm:p-7 flex-1 flex flex-col justify-between gap-2 sm:gap-5 ${
                         isThirdTabletSpan ? 'md:col-span-7' : ''
                       }`}
                     >
                       <div className="space-y-3">
                         <div className="flex items-baseline justify-between gap-3">
                           <div
-                            className={`text-xs font-semibold uppercase tracking-wider ${pillar.eyebrowClass}`}
+                            className={`text-[10px] font-semibold uppercase tracking-wider sm:text-xs ${pillar.eyebrowClass}`}
                           >
                             {pillar.eyebrow}
                           </div>
-                          <span className="font-display text-xl font-bold text-ink/20 tabular-nums select-none shrink-0">
+                          <span className="font-display text-sm font-bold text-ink/20 tabular-nums select-none shrink-0 sm:text-xl">
                             {pillar.index}
                           </span>
                         </div>
-                        <h3 className="text-xl font-bold text-ink leading-snug">
+                        <h3 className="text-sm font-bold text-ink leading-snug sm:text-xl">
                           {pillar.title}
                         </h3>
-                        <p className="text-sm text-ink-muted leading-relaxed">
+                        <p className="hidden text-sm text-ink-muted leading-relaxed sm:block">
                           {pillar.description}
                         </p>
                       </div>
 
-                      <div className="pt-4 border-t border-line text-xs font-medium text-ink-muted">
+                      <div className="hidden border-t border-line pt-4 text-xs font-medium text-ink-muted sm:block">
                         {pillar.highlights[0]}
                         <span aria-hidden="true" className="mx-1.5 text-ink-muted/45">
                           ·
@@ -613,7 +663,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             }
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3 sm:gap-5 lg:grid-cols-5">
             {divisions.map((div, idx) => {
               const featuredVisual = resolveDivisionFeaturedVisual(
                 div.name,
@@ -645,7 +695,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className={`relative overflow-hidden bg-surface border-b border-line shrink-0 ${
                         isOddTrailingOnTablet
                           ? 'w-full h-48 sm:h-52 md:col-span-5 md:h-full md:min-h-[240px] md:border-b-0 md:border-r lg:w-full lg:h-36 lg:min-h-0 lg:border-r-0 lg:border-b'
-                          : 'w-full h-40 sm:h-44 lg:h-36'
+                          : 'w-full h-28 sm:h-44 lg:h-36'
                       }`}
                     >
                       <div className="w-full h-full hover-media-zoom">
@@ -729,10 +779,21 @@ export const HomePage: React.FC<HomePageProps> = ({
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
-            {/* Left 8 Cols: Berita Terbaru */}
-            <div className="lg:col-span-8 space-y-5">
+            {/* Left 8 Cols: Berita Terbaru. Di mobile menjadi satu baris yang
+                bisa digeser manual atau bergeser otomatis. */}
+            <div
+              ref={beritaScrollRef}
+              tabIndex={0}
+              aria-label="Berita terbaru, geser untuk menelusuri"
+              className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:col-span-8 lg:grid lg:snap-none lg:gap-8 lg:overflow-visible lg:pb-0"
+            >
               {publishedPosts.map((post, idx) => (
-                <FadeInUp key={post.id} delay={idx * 0.06} yOffset={18}>
+                <FadeInUp
+                  key={post.id}
+                  delay={idx * 0.06}
+                  yOffset={18}
+                  className="min-w-[78%] shrink-0 snap-start sm:min-w-[46%] lg:min-w-0"
+                >
                   <Card
                     as="article"
                     className="group overflow-hidden shadow-2xs hover-card-lift"
@@ -952,7 +1013,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div className="grid grid-cols-3 gap-2 sm:gap-6">
               {activeOrgUnits
                 .filter((u) => u.scope === 'komisariat')
                 .map((unit, idx, list) => {
@@ -964,20 +1025,20 @@ export const HomePage: React.FC<HomePageProps> = ({
                       key={unit.id}
                       delay={idx * 0.07}
                       yOffset={20}
-                      className={isThirdTabletSpan ? 'md:col-span-2 lg:col-span-1' : ''}
+                      className=""
                     >
-                      <Card className="h-full p-6 flex flex-col justify-between space-y-5 shadow-2xs hover-card-lift">
+                      <Card className="h-full p-3 flex flex-col justify-between space-y-3 shadow-2xs hover-card-lift sm:p-6 sm:space-y-5">
                         <div className="space-y-4">
                           <div className="flex items-start justify-between gap-3">
                             <div className="space-y-1">
-                              <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                              <div className="hidden text-xs font-semibold uppercase tracking-wider text-brand-700 sm:block">
                                 Komisariat Kampus · Periode {unit.period}
                               </div>
-                              <h4 className="text-lg sm:text-xl font-bold text-ink leading-snug">
+                              <h4 className="text-sm font-bold text-ink leading-snug sm:text-xl">
                                 {unit.name}
                               </h4>
                             </div>
-                            <div className="w-10 h-10 rounded-lg bg-surface text-brand-700 flex items-center justify-center shrink-0">
+                            <div className="hidden w-10 h-10 rounded-lg bg-surface text-brand-700 items-center justify-center shrink-0 sm:flex">
                               <Building2 className="w-5 h-5" />
                             </div>
                           </div>
@@ -1003,7 +1064,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 return (
                                   <div
                                     key={roleTitle}
-                                    className="flex items-center gap-3 text-sm"
+                                    className="flex w-full flex-col items-start gap-1.5 text-sm sm:flex-row sm:items-center sm:gap-3"
                                   >
                                     {officer ? (
                                       <OfficerAvatar member={officer} size="sm" />
@@ -1013,11 +1074,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                                         className="w-10 h-10 rounded-full bg-surface border border-line shrink-0"
                                       />
                                     )}
-                                    <div className="min-w-0 flex-1">
-                                      <div className="font-semibold text-ink truncate leading-tight">
+                                    <div className="w-full min-w-0 flex-1 sm:w-auto">
+                                      <div className="font-semibold leading-tight text-ink break-words sm:truncate">
                                         {officer ? officer.name : 'Menunggu pembaruan'}
                                       </div>
-                                      <div className="text-xs font-medium text-teal-700 leading-snug mt-0.5">
+                                      <div className="mt-0.5 text-[11px] font-medium leading-snug text-teal-700 sm:text-xs">
                                         {roleTitle}
                                       </div>
                                     </div>
@@ -1036,7 +1097,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               onNavigate('/tentang#pengurus-komisariat');
                             }}
                             aria-label={`Lihat struktur lengkap ${unit.name}`}
-                            className="text-sm font-semibold text-teal-700 hover-link-underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 text-xs font-semibold leading-snug text-teal-700 hover-link-underline cursor-pointer sm:text-sm"
                           >
                             Lihat Struktur Lengkap →
                           </button>
