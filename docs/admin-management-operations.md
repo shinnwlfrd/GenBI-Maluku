@@ -44,7 +44,7 @@ npm run build
 
 `npm test` mencakup seluruh tes utilitas dan `tests/api/*.test.ts`; tes tidak ditempatkan di folder endpoint serverless.
 
-Pengujian browser tersimpan di `scripts/admin-management.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
+Pengujian browser tersimpan di `scripts/admin-management.browser.js` dan `scripts/photo-upload.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
 
 Prasyarat: dev server pada `http://localhost:3000` dan hasil build pada preview `http://localhost:4173`.
 Script memakai fixture bawaan yang diberi nama pengujian dan respons API tiruan. Tidak ada permintaan yang mengubah database produksi.
@@ -60,6 +60,7 @@ Alur yang diperiksa:
 - Galeri arsip publik membuka dan menutup lightbox.
 - Anggota baru tanpa unggahan foto menggunakan inisial, bukan foto orang lain.
 - Unggah foto PNG transparan dari panel pengurus aktif dan draf kepengurusan tersimpan sebagai WebP dengan transparansi tetap utuh.
+- Hero pengurus di beranda tetap memakai lima potret cutout setelah unggahan foto.
 - Layout pada lebar 375, 812, dan 1440 piksel.
 - Divisi kosong menonaktifkan formulir program dengan petunjuk pemulihan.
 
