@@ -1075,12 +1075,17 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
               {activeOrgUnits
                 .filter((u) => u.scope === 'komisariat')
                 .map((unit, idx, list) => {
                   const unitOfficers = filterOfficersByUnit(members, unit.id);
-                  const isThirdTabletSpan = idx === list.length - 1 && list.length % 2 === 1;
+                  const accentByUnit: Record<string, string> = {
+                    'unit-unpatti': '#671E2B',
+                    'unit-ukim': '#0F766E',
+                    'unit-uin': '#162444',
+                  };
+                  const accent = accentByUnit[unit.id] ?? '#671E2B';
 
                   return (
                     <FadeInUp
@@ -1089,18 +1094,29 @@ export const HomePage: React.FC<HomePageProps> = ({
                       yOffset={20}
                       className=""
                     >
-                      <Card className="h-full p-3 flex flex-col justify-between space-y-3 shadow-2xs hover-card-lift sm:p-6 sm:space-y-5">
+                      <Card className="h-full overflow-hidden p-4 flex flex-col justify-between space-y-3 shadow-2xs hover-card-lift sm:p-6 sm:space-y-5">
+                        <div
+                          aria-hidden="true"
+                          className="-mx-4 -mt-4 mb-1 h-1.5 sm:-mx-6 sm:-mt-6"
+                          style={{ backgroundColor: accent }}
+                        />
                         <div className="space-y-4">
                           <div className="flex items-start justify-between gap-3">
-                            <div className="space-y-1">
-                              <div className="hidden text-xs font-semibold uppercase tracking-wider text-brand-700 sm:block">
-                                Komisariat Kampus · Periode {unit.period}
-                              </div>
-                              <h4 className="text-[13px] font-bold text-ink leading-snug sm:text-xl">
+                            <div className="space-y-1.5">
+                              <span className="inline-flex rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-brand-700 sm:text-xs">
+                                Periode {unit.period}
+                              </span>
+                              <h4 className="text-base font-bold text-ink leading-snug sm:text-xl">
                                 {unit.name}
                               </h4>
+                              <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">
+                                {unit.description}
+                              </p>
                             </div>
-                            <div className="hidden w-10 h-10 rounded-lg bg-surface text-brand-700 items-center justify-center shrink-0 sm:flex">
+                            <div
+                              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white sm:flex"
+                              style={{ backgroundColor: accent }}
+                            >
                               <Building2 className="w-5 h-5" />
                             </div>
                           </div>
@@ -1109,13 +1125,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                               Pengurus Inti Komisariat
                             </div>
-                            <div
-                              className={`grid gap-3 ${
-                                isThirdTabletSpan
-                                  ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-1'
-                                  : 'grid-cols-1'
-                              }`}
-                            >
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
                               {KOMISARIAT_CORE_ROLES.map((roleTitle) => {
                                 const officer = unitOfficers.find(
                                   (m) =>
@@ -1159,7 +1169,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               onNavigate('/tentang#pengurus-komisariat');
                             }}
                             aria-label={`Lihat struktur lengkap ${unit.name}`}
-                            className="inline-flex items-center gap-1 text-xs font-semibold leading-snug text-teal-700 hover-link-underline cursor-pointer sm:text-sm"
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg bg-surface px-3 text-center text-xs font-semibold leading-snug text-teal-700 cursor-pointer hover:bg-line sm:min-h-0 sm:w-auto sm:justify-start sm:bg-transparent sm:px-0 sm:text-left sm:text-sm sm:hover:bg-transparent"
                           >
                             Lihat Struktur Lengkap →
                           </button>
