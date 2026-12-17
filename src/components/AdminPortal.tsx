@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AdminCMSPage } from './AdminCMSPage';
 import { Button, Card, Field } from './DesignSystemUI';
+import { Spinner, StatusNotice } from './FeedbackState';
 import { AdminUserPublic, AdminPage, PermissionAction, hasPermission } from '../utils/accessControl';
 import { CmsDocument, normalizeCmsDocument, validateManagementChange } from '../utils/adminManagement';
 import { cmsChanges } from '../utils/cmsChanges';
@@ -85,6 +86,25 @@ export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPubli
     finally { setBusy(false); }
   }
 
+  function requestLogout() {
+    if (busy) return;
+    if (!dirty || window.confirm('Keluar tanpa menyimpan perubahan lokal?')) void logout();
+  }
+
+  async function reloadData() {
+    if (busy) return;
+    if (dirty && !window.confirm('Buang perubahan lokal dan muat data terbaru dari server?')) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await loadContent();
+      setNotice('Data terbaru berhasil dimuat.');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function update(next: CmsDocument) {
     if (!document || busy) return;
     try { validateManagementChange(document, next); setDocument(next); setError(''); setNotice('Perubahan belum disimpan ke server.'); }
@@ -116,13 +136,13 @@ export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPubli
   }
 
   async function commit() {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setNotice('');
     try { await save(); } catch (err) { setError((err as Error).message); }
     finally { setBusy(false); }
   }
 
   async function activate() {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setNotice('');
     try {
       if (!document || !baseline) return;
       // Save the draft first; activation uses the latest committed version, not browser-supplied archives.
@@ -152,16 +172,23 @@ export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPubli
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
-  if (loading) return <main className="p-8" aria-busy="true">Memuat panel admin…</main>;
+  if (loading) return (
+    <main className="flex min-h-[60vh] items-center justify-center p-8" aria-busy="true">
+      <p className="flex items-center gap-3 text-sm font-medium text-ink-muted">
+        <Spinner className="h-5 w-5" />
+        <span role="status">Memuat panel admin...</span>
+      </p>
+    </main>
+  );
   if (!user) return (
     <main className="min-h-screen bg-surface px-4 py-12">
       <Card className="mx-auto max-w-md space-y-5 p-6">
         <h1 className="text-2xl font-bold text-navy-900">Masuk panel GenBI Maluku</h1>
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
         <form onSubmit={login} className="space-y-4">
           <Field id="admin-username" label="Username"><input id="admin-username" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} className="min-h-11 w-full rounded-lg border border-ink-muted px-3 focus-visible:outline-navy-900" /></Field>
           <Field id="admin-password" label="Kata sandi"><input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="min-h-11 w-full rounded-lg border border-ink-muted px-3 focus-visible:outline-navy-900" /></Field>
-          <Button type="submit" disabled={busy}>{busy ? 'Memproses…' : 'Masuk'}</Button>
+          <Button type="submit" disabled={busy}>{busy ? <><Spinner /> Memproses...</> : 'Masuk'}</Button>
         </form>
         <a href="/" className="inline-flex min-h-11 items-center text-sm text-navy-900 hover:underline">Kembali ke situs publik</a>
       </Card>
@@ -169,29 +196,26 @@ export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPubli
   );
 
   return <div>
-    <div className="border-b border-line bg-white p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink"><strong>{user.name}</strong> · {user.role}{dirty ? ' · Belum disimpan' : ''}</p>
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={busy || !dirty} onClick={commit}>{busy ? 'Memproses…' : 'Simpan perubahan'}</Button>
-          <Button variant="outline" disabled={busy} onClick={async () => {
-            if (dirty && !window.confirm('Buang perubahan lokal dan muat data terbaru dari server?')) return;
-            setBusy(true); setError('');
-            try { await loadContent(); setNotice('Data terbaru berhasil dimuat.'); } catch (err) { setError((err as Error).message); }
-            finally { setBusy(false); }
-          }}>Muat ulang data</Button>
-          <Button variant="ghost" disabled={busy} onClick={() => { if (!dirty || window.confirm('Keluar tanpa menyimpan perubahan lokal?')) void logout(); }}>Keluar</Button>
+    {error && <StatusNotice tone="error">{error}</StatusNotice>}
+    {notice && <StatusNotice tone={/berhasil/i.test(notice) ? 'success' : 'info'}>{notice}</StatusNotice>}
+    {!document ? (
+      <main className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="text-sm font-medium text-ink">Dokumen CMS belum berhasil dimuat. Gunakan Muat ulang data.</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button onClick={reloadData} disabled={busy}>{busy ? <><Spinner /> Memproses...</> : 'Muat ulang data'}</Button>
+          <Button variant="ghost" onClick={requestLogout} disabled={busy}>Keluar</Button>
         </div>
-      </div>
-      {error && <p role="alert" className="mt-3 text-sm font-semibold text-danger">{error}</p>}
-      {notice && <p role="status" className="mt-2 text-sm text-ink-muted">{notice}</p>}
-    </div>
-    {!document ? <main className="p-8"><p role="alert">Dokumen CMS belum berhasil dimuat. Gunakan Muat ulang data.</p></main> :
+      </main>
+    ) :
       <fieldset disabled={busy} className="min-w-0" aria-busy={busy}><AdminCMSPage key={editorEpoch}
         {...document} currentRole={user.role} referenceDate={referenceDate} onChangeRole={() => {}} onChangeReferenceDate={setReferenceDate} onNavigate={path => {
           if (!dirty || window.confirm('Tinggalkan panel tanpa menyimpan perubahan?')) onNavigate(path);
         }}
         management={{ document, user, onChange: update, onActivate: activate, busy }}
+        canSave={Boolean(dirty)}
+        onSave={commit}
+        onReloadData={reloadData}
+        onLogout={requestLogout}
         onUpdatePostStatus={(id, status) => change('berita', 'edit', next => {
           if (status === 'Published' && !canRolePublish(user.role)) return;
           next.posts = next.posts.map(p => p.id === id ? { ...p, status } : p);

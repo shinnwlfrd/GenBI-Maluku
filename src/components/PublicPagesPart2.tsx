@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppLink, Breadcrumb, Card, PageTitleBlock, SectionBand } from './DesignSystemUI';
+import { ErrorPage } from './FeedbackState';
 import { FileCheck } from 'lucide-react';
 
 // ============================================================================
@@ -92,39 +93,19 @@ export const NotFoundPage: React.FC<{
   onNavigate: (path: string) => void;
 }> = ({ currentPath, onNavigate }) => {
   return (
-    <SectionBand
-      variant="paper"
-      animateOnMount
-      className="py-14 sm:py-16 md:py-20 pb-24"
-      innerClassName="max-w-3xl text-center space-y-6"
-    >
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-100 text-brand-700 font-bold text-2xl font-display">
-        404
-      </div>
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-ink">
-          Halaman Tidak Ditemukan
-        </h1>
-        <p className="text-sm sm:text-base text-ink-muted max-w-lg mx-auto">
-          Maaf, alamat tautan <code className="px-2 py-0.5 rounded bg-surface text-brand-700 font-mono text-xs">{currentPath}</code> tidak tersedia atau artikel yang Anda tuju telah dipindahkan ke arsip.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <AppLink
-          to="/"
-          onNavigate={onNavigate}
-          className="inline-flex min-h-11 items-center px-5 py-2.5 rounded-lg text-sm font-semibold bg-brand-700 text-white hover:bg-brand-800 hover-btn-glide shadow-2xs hover:shadow-sm"
-        >
-          Kembali ke Beranda
-        </AppLink>
-        <AppLink
-          to="/berita"
-          onNavigate={onNavigate}
-          className="inline-flex min-h-11 items-center px-5 py-2.5 rounded-lg text-sm font-semibold border-2 border-brand-700 text-brand-700 hover:bg-brand-700/5 hover-btn-glide"
-        >
-          Lihat Berita & Kegiatan
-        </AppLink>
-      </div>
-    </SectionBand>
+    <ErrorPage
+      code="404"
+      eyebrow="Halaman tidak ditemukan"
+      title="Alamat Ini Tidak Tersedia"
+      description={(
+        <>
+          Maaf, alamat tautan{' '}
+          <code className="rounded bg-surface px-2 py-0.5 font-mono text-xs text-brand-700">{currentPath}</code>{' '}
+          tidak tersedia atau artikel yang Anda tuju telah dipindahkan ke arsip.
+        </>
+      )}
+      onHome={() => onNavigate('/')}
+      secondary={{ label: 'Lihat Berita & Kegiatan', onClick: () => onNavigate('/berita') }}
+    />
   );
 };

@@ -3,6 +3,7 @@ import type { AdminRole } from '../types';
 import { ADMIN_PAGES, type AdminUserPublic, type PermissionAction } from '../utils/accessControl';
 import { setUserPermission } from '../utils/userPermissions';
 import { Button, Card, Field } from './DesignSystemUI';
+import { Spinner, StatusNotice } from './FeedbackState';
 
 const ROLES: AdminRole[] = [
   'Super Admin', 'Admin Konten', 'Editor', 'Author',
@@ -151,7 +152,7 @@ const UserForm: React.FC<{
         </fieldset>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={saving} className="disabled:cursor-not-allowed">
-            {saving ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Buat pengguna'}
+            {saving ? <><Spinner /> Menyimpan...</> : editing ? 'Simpan perubahan' : 'Buat pengguna'}
           </Button>
           <Button variant="outline" onClick={onCancel} disabled={saving} className="disabled:cursor-not-allowed">
             Batal
@@ -299,10 +300,10 @@ export const AdminUsersPage: React.FC = () => {
           <Button onClick={() => openEditor()} disabled={saving} className="disabled:cursor-not-allowed">Tambah pengguna</Button>
         )}
       </div>
-      <p role="status" className="text-sm font-semibold text-navy-900">{notice}</p>
+      {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
       {requestError && editor === null && (
         <div className="space-y-3">
-          <p role="alert" className="rounded-lg bg-brand-100 p-4 text-sm text-brand-700">{requestError}</p>
+          <StatusNotice tone="error">{requestError}</StatusNotice>
           {conflict && (
             <Button variant="outline" onClick={reloadUsers} disabled={saving} className="disabled:cursor-not-allowed">
               Muat ulang pengguna
@@ -311,10 +312,13 @@ export const AdminUsersPage: React.FC = () => {
         </div>
       )}
       {loading ? (
-        <p role="status" className="py-8 text-sm text-ink-muted">Memuat pengguna...</p>
+        <p role="status" className="flex items-center gap-3 py-8 text-sm text-ink-muted">
+          <Spinner className="h-5 w-5" />
+          Memuat pengguna...
+        </p>
       ) : loadError ? (
         <Card className="space-y-4 p-5">
-          <p role="alert" className="text-sm text-brand-700">{loadError}</p>
+          <StatusNotice tone="error">{loadError}</StatusNotice>
           <Button variant="outline" onClick={reloadUsers}>Muat ulang pengguna</Button>
         </Card>
       ) : (

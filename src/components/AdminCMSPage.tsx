@@ -40,6 +40,7 @@ import {
 } from './DesignSystemUI';
 import { getPostImageUrl, getThemeBlurDataUrl } from '../utils/mediaRegistry';
 import { downscalePhoto, isSupportedPhotoFile } from '../utils/imageUpload';
+import { Spinner, StatusNotice } from './FeedbackState';
 import {
   canRolePublish,
   canRoleManageDivisions,
@@ -66,6 +67,7 @@ import {
   Search,
   Download,
   RefreshCw,
+  LogOut,
 } from 'lucide-react';
 
 interface AdminCMSPageProps {
@@ -107,6 +109,10 @@ interface AdminCMSPageProps {
   onDeleteSubscriber: (subscriberId: string) => void;
   onExportSubscribersCsv: (exportedCount: number) => void;
   onResetData?: () => void;
+  canSave?: boolean;
+  onSave?: () => void;
+  onReloadData?: () => void;
+  onLogout?: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -241,6 +247,10 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   onDeleteSubscriber,
   onExportSubscribersCsv,
   onResetData,
+  canSave,
+  onSave,
+  onReloadData,
+  onLogout,
   onNavigate,
 }) => {
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -713,10 +723,10 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   const selectedTab = visibleTabs.some(([tab]) => tab === activeTab) ? activeTab : visibleTabs[0]?.[0];
 
   return (
-    <div className="min-h-screen bg-surface lg:flex">
+    <div className={`min-h-screen bg-surface lg:pl-72 ${management ? 'pb-28 sm:pb-24' : ''}`}>
       {/* Sidebar desktop (redesign v2): brand + slogan, navigasi modul vertikal,
           dan pintasan publik. Pada mobile, header atas di bawah ini yang dipakai. */}
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col overflow-y-auto bg-navy-900 p-5 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col bg-navy-900 p-5 text-white lg:flex">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1" aria-hidden="true">
             <img src="/logo-genbi.webp" alt="" width={40} height={40} className="h-full w-full object-contain" />
@@ -726,7 +736,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           </div>
         </div>
 
-        <nav aria-label="Modul panel pengurus" className="mt-8 space-y-1.5">
+        <nav aria-label="Modul panel pengurus" className="mt-8 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
           {visibleTabs.map(([tab, label, Icon]) => (
             <button
               key={tab}
@@ -746,7 +756,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           ))}
         </nav>
 
-        <div className="mt-auto space-y-2 border-t border-white/15 pt-4">
+        <div className="mt-4 shrink-0 space-y-2 border-t border-white/15 pt-4">
           <AppLink
             to="/"
             onNavigate={onNavigate}
@@ -761,9 +771,24 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           >
             Berita Publik
           </AppLink>
-          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold">
-            {currentRole}
-          </span>
+          {management && (
+            <div role="group" aria-label="Akun admin" className="rounded-lg border border-white/15 bg-white/10 p-3">
+              <p className="truncate text-sm font-semibold text-white">{management.user.name}</p>
+              <p className="truncate text-xs text-white/70">{management.user.username}</p>
+              <span className="mt-2 inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold">
+                {management.user.role}
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                disabled={management.busy}
+                className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-lg border-t border-white/15 pt-2 text-left text-sm font-semibold text-white/85 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+                Keluar
+              </button>
+            </div>
+          )}
           {!management && <button
             type="button"
             aria-expanded={syncOpen}
@@ -777,7 +802,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
       {/* Admin-only top bar — the panel runs as its own shell, separate from
           the public site chrome (no public navbar/footer on /admin). */}
       <header className="sticky top-0 z-40 bg-navy-900 text-white shadow-md lg:hidden">
@@ -819,6 +844,18 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             >
               <RefreshCw aria-hidden="true" className={`h-5 w-5 transition-transform duration-300 motion-reduce:transition-none ${syncOpen ? 'rotate-180' : ''}`} />
             </button>}
+            {management && (
+              <button
+                type="button"
+                onClick={onLogout}
+                disabled={management.busy}
+                aria-label="Keluar"
+                title="Keluar"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white/85 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <LogOut aria-hidden="true" className="h-5 w-5" />
+              </button>
+            )}
           </nav>
         </div>
         <nav aria-label="Modul panel pengurus" className="mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 pb-2 sm:justify-start sm:gap-2 sm:px-6 md:px-8">
@@ -908,14 +945,14 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                 className="w-full sm:w-auto px-3 py-2 min-h-11 rounded-lg border border-line bg-white text-sm text-ink"
               />
               <Button type="submit" disabled={syncBusy || !adminPassword}>
-                {syncBusy ? 'Memproses…' : 'Masuk'}
+                {syncBusy ? <><Spinner /> Memproses...</> : 'Masuk'}
               </Button>
             </form>
           )}
           {serverConfigured && serverLoggedIn && (
             <div className="flex flex-wrap items-center gap-2">
               <Button type="button" onClick={handleSyncToServer} disabled={syncBusy}>
-                {syncBusy ? 'Menyinkronkan…' : 'Sinkronkan'}
+                {syncBusy ? <><Spinner /> Menyinkronkan...</> : 'Sinkronkan'}
               </Button>
               <Button type="button" variant="ghost" onClick={handleAdminLogout} disabled={syncBusy}>
                 Keluar
@@ -924,16 +961,9 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           )}
         </div>
         {syncMessage && (
-          <p
-            role="status"
-            className={`p-3 rounded-lg text-xs font-medium border ${
-              syncMessage.type === 'success'
-                ? 'bg-success-100 border-success text-success'
-                : 'bg-danger-100 border-danger text-danger'
-            }`}
-          >
+          <StatusNotice tone={syncMessage.type === 'success' ? 'success' : 'error'}>
             {syncMessage.text}
-          </p>
+          </StatusNotice>
         )}
         {onResetData && (
           <button type="button" onClick={() => setPendingReset(true)} className="min-h-11 text-xs font-bold text-brand-700 hover:underline">
@@ -1245,12 +1275,9 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             </h2>
 
             {postFeedback && (
-              <div
-                role="status"
-                className="p-3.5 rounded-lg bg-success-100 border border-success text-xs text-success font-medium"
-              >
+              <StatusNotice tone={/tidak memiliki izin|^pilih /i.test(postFeedback) ? 'error' : 'success'}>
                 {postFeedback}
-              </div>
+              </StatusNotice>
             )}
 
             <form onSubmit={handleAddPostSubmit} className="space-y-4">
@@ -1503,12 +1530,9 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
                 Tambah Program Kerja ke Divisi Master
               </h3>
               {progFeedback && (
-                <div
-                  role="status"
-                  className="p-3 rounded-lg bg-success-100 border border-success text-xs text-success font-medium"
-                >
+                <StatusNotice tone={/tidak memiliki izin|^pilih /i.test(progFeedback) ? 'error' : 'success'}>
                   {progFeedback}
-                </div>
+                </StatusNotice>
               )}
               <form onSubmit={handleAddProgramSubmit} className="space-y-3">
                 <Field id="prog-title" label="Nama Program Kerja">
@@ -1647,12 +1671,9 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               Tambah Pengurus (Wilayah atau Komisariat)
             </h3>
             {memFeedback && (
-              <div
-                role="status"
-                className="p-3 rounded-lg bg-success-100 border border-success text-xs text-success font-medium"
-              >
+              <StatusNotice tone={/tidak memiliki izin|^pilih /i.test(memFeedback) ? 'error' : 'success'}>
                 {memFeedback}
-              </div>
+              </StatusNotice>
             )}
             <form onSubmit={handleAddMemberSubmit} className="space-y-3">
               <Field
@@ -1902,16 +1923,9 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           </div>
 
           {mediaMessage && (
-            <div
-              role="alert"
-              className={`p-4 rounded-xl text-sm font-medium border ${
-                mediaMessage.type === 'error'
-                  ? 'bg-danger-100 border-danger text-danger'
-                  : 'bg-success-100 border-success text-success'
-              }`}
-            >
+            <StatusNotice tone={mediaMessage.type === 'error' ? 'error' : 'success'}>
               {mediaMessage.text}
-            </div>
+            </StatusNotice>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2014,22 +2028,18 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           </div>
 
           {subscriberFeedback && (
-            <div
-              role="status"
-              className="p-3.5 rounded-xl bg-success-100 border border-success text-xs sm:text-sm font-medium text-success flex items-center justify-between gap-3"
-            >
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {subscriberFeedback}
+            <StatusNotice tone="success">
+              <span className="flex flex-wrap items-center justify-between gap-3">
+                <span>{subscriberFeedback}</span>
+                <button
+                  type="button"
+                  onClick={() => setSubscriberFeedback('')}
+                  className="min-h-11 text-xs font-semibold underline cursor-pointer shrink-0"
+                >
+                  Tutup
+                </button>
               </span>
-              <button
-                type="button"
-                onClick={() => setSubscriberFeedback('')}
-                className="text-xs font-semibold underline cursor-pointer shrink-0"
-              >
-                Tutup
-              </button>
-            </div>
+            </StatusNotice>
           )}
 
           <Card className="overflow-hidden">
@@ -2288,6 +2298,19 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       />
         </FadeInUp>
       </SectionBand>
+      {management && (
+        <div role="group" aria-label="Tindakan dokumen" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:left-72">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-ink-muted">{canSave ? 'Ada perubahan belum disimpan' : 'Tidak ada perubahan lokal'}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" disabled={management.busy} onClick={onReloadData}>Muat ulang data</Button>
+              <Button disabled={management.busy || !canSave} onClick={onSave}>
+                {management.busy ? <><Spinner /> Memproses...</> : 'Simpan perubahan'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );

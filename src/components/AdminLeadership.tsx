@@ -3,6 +3,7 @@ import type { MemberOfficer } from '../types';
 import { memberGroupLabel, resolveMemberAssignment, type CmsDocument } from '../utils/adminManagement';
 import { downscalePhoto, isSupportedPhotoFile } from '../utils/imageUpload';
 import { Button, Card, Field } from './DesignSystemUI';
+import { Spinner, StatusNotice } from './FeedbackState';
 
 interface AdminLeadershipProps {
   document: CmsDocument;
@@ -195,11 +196,11 @@ export const AdminLeadership: React.FC<AdminLeadershipProps> = ({ document, onCh
         <p className="mt-2 text-sm text-ink-muted">Isi periode baru dan susunan pengurus, lalu periksa persetujuan foto. Draf baru dimulai tanpa menyalin pengurus lama. Komisariat, divisi, kategori, tim wilayah, konten, dan pengguna tetap dipertahankan.</p>
         <p className="mt-2 text-sm text-ink-muted">Simpan perubahan ke server sebelum aktivasi. Server memeriksa susunan akhir, termasuk Ketua Umum wilayah dengan penugasan Pengurus inti.</p>
       </Card>
-      <div aria-live="polite" className="text-sm">
-        {locked && <p role="status" className="text-ink">Memproses perubahan kepengurusan...</p>}
-        {readingPhoto && <p role="status" className="text-ink">Membaca berkas foto...</p>}
-        {error && <p role="alert" className="text-danger">{error}</p>}
-        {feedback && <p className="text-ink">{feedback}</p>}
+      <div aria-live="polite" className="space-y-2 text-sm">
+        {locked && <StatusNotice tone="loading">Memproses perubahan kepengurusan...</StatusNotice>}
+        {readingPhoto && <StatusNotice tone="loading">Membaca berkas foto...</StatusNotice>}
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
+        {feedback && <StatusNotice tone={/berhasil/i.test(feedback) ? 'success' : 'info'}>{feedback}</StatusNotice>}
       </div>
       <Card className="p-4 sm:p-6">
         <h3 className="text-lg font-semibold text-ink">{draft ? `Draf periode ${draft.period}` : 'Belum ada draf periode baru'}</h3>
@@ -302,7 +303,7 @@ export const AdminLeadership: React.FC<AdminLeadershipProps> = ({ document, onCh
       </Card>}
       {draft && canEdit && <div className="space-y-2">
         <Button onClick={activate} disabled={locked || readingPhoto || Boolean(editing) || draft.members.length === 0} className="max-w-full whitespace-normal text-left">
-          {activating ? 'Mengaktifkan periode...' : 'Aktifkan dan arsipkan periode lama'}
+          {activating ? <><Spinner /> Mengaktifkan periode...</> : 'Aktifkan dan arsipkan periode lama'}
         </Button>
         {editing && <p className="text-sm text-ink-muted">Terapkan atau batalkan formulir pengurus sebelum aktivasi.</p>}
       </div>}

@@ -11,6 +11,9 @@
 - Aktivasi memeriksa draf di server, mengarsipkan susunan lama per periode, membuat album kategori **Arsip Kepengurusan**, dan mengganti susunan aktif dalam satu penyimpanan bersyarat.
 - Arsip menyimpan salinan data anggota. Galeri publik hanya menampilkan foto dengan persetujuan, atau inisial ketika foto tidak tersedia.
 - Unggah foto pengurus menerima PNG, JPEG, atau WebP maksimal 10 MB, diperkecil ke sisi terpanjang 640 px, dan disimpan sebagai WebP agar transparansi PNG tetap terjaga. Foto tanpa persetujuan publikasi tetap tersimpan di panel, tetapi tidak ditampilkan ke publik.
+- Status memuat memakai indikator visual dan `aria-busy`; notifikasi sukses dan gagal memakai komponen `StatusNotice` dengan `role="status"` atau `role="alert"`. Halaman 404 dan batas error rute memakai `ErrorPage` dengan tindakan pemulihan. Animasi menghormati `prefers-reduced-motion`.
+- Notifikasi mengambang di atas tombol bawah, tidak menambah konten di atas top bar. Urutannya: muncul 0,2 detik, memanjang sambil menampilkan informasi 0,5 detik, bertahan 1,5 detik, lalu menutup 0,5 detik. Status proses tetap tampil sampai proses selesai.
+- Informasi akun dan tombol keluar berada di dasar sidebar desktop yang fixed; hanya daftar modulnya yang bergulir. Pada layar kecil tanpa sidebar, tombol keluar tersedia di header.
 
 ## Persiapan rilis
 
@@ -27,7 +30,7 @@ Perubahan akun menaikkan revisi sesi. Akun yang dinonaktifkan, dihapus, atau diu
 
 ## Cara menyimpan dan menangani konflik
 
-- Master, konten, dan draf memakai tombol **Simpan perubahan** pada bagian atas panel.
+- Master, konten, dan draf memakai tombol **Simpan perubahan** pada bilah fixed di bagian bawah panel, bersama **Muat ulang data**.
 - Akun pengguna disimpan langsung melalui formulir pengelolaan pengguna.
 - Konflik versi CMS mempertahankan perubahan lokal. Catat perubahan yang ingin dipertahankan, lalu **Muat ulang data** dan terapkan ulang pada data terbaru.
 - Muat ulang data menutup editor lama supaya formulir lama tidak memperoleh versi server baru secara diam-diam.
@@ -44,7 +47,7 @@ npm run build
 
 `npm test` mencakup seluruh tes utilitas dan `tests/api/*.test.ts`; tes tidak ditempatkan di folder endpoint serverless.
 
-Pengujian browser tersimpan di `scripts/admin-management.browser.js` dan `scripts/photo-upload.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
+Pengujian browser tersimpan di `scripts/admin-management.browser.js`, `scripts/photo-upload.browser.js`, dan `scripts/feedback-states.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
 
 Prasyarat: dev server pada `http://localhost:3000` dan hasil build pada preview `http://localhost:4173`.
 Script memakai fixture bawaan yang diberi nama pengujian dan respons API tiruan. Tidak ada permintaan yang mengubah database produksi.
@@ -61,6 +64,10 @@ Alur yang diperiksa:
 - Anggota baru tanpa unggahan foto menggunakan inisial, bukan foto orang lain.
 - Unggah foto PNG transparan dari panel pengurus aktif dan draf kepengurusan tersimpan sebagai WebP dengan transparansi tetap utuh.
 - Hero pengurus di beranda tetap memakai lima potret cutout setelah unggahan foto.
+- Status memuat panel dan tombol proses memakai spinner; notifikasi sukses dan gagal memakai peran serta warna yang sesuai.
+- Bilah tombol bawah dan akun sidebar tidak berpindah saat menggulir; kontrol tetap dapat digunakan pada ponsel, landscape, dan desktop pendek.
+- Sampel animasi browser memeriksa fase muncul, memanjang, bertahan, menutup, dan hilangnya notifikasi sekitar 2,7 detik setelah ditampilkan.
+- Halaman 404 dapat dipulihkan ke beranda dan tidak meluap pada lebar 375 px; mode `prefers-reduced-motion` tidak menampilkan transformasi.
 - Layout pada lebar 375, 812, dan 1440 piksel.
 - Divisi kosong menonaktifkan formulir program dengan petunjuk pemulihan.
 

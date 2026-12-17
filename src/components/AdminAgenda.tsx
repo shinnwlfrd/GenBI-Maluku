@@ -3,6 +3,7 @@ import type { EditorialStatus, EventItem } from '../types';
 import type { CmsDocument } from '../utils/adminManagement';
 import { generateSlug } from '../utils/cmsLogic';
 import { Button, Card, Field } from './DesignSystemUI';
+import { StatusNotice } from './FeedbackState';
 
 interface AdminAgendaProps {
   document: CmsDocument;
@@ -105,9 +106,9 @@ export const AdminAgenda: React.FC<AdminAgendaProps> = ({ document, onChange, ca
         <div><h2 className="text-xl font-bold text-ink">Agenda</h2><p className="mt-1 text-sm text-ink-muted">Kelola jadwal kegiatan. Pengaturan pendaftaran yang sudah ada tetap dipertahankan.</p></div>
         {canCreate && <Button onClick={() => beginEdit('new')}>Tambah agenda</Button>}
       </div>
-      <div aria-live="polite" className="text-sm">
-        {error && <p role="alert" className="text-danger">{error}</p>}
-        {feedback && <p className="text-ink">{feedback}</p>}
+      <div aria-live="polite" className="space-y-2 text-sm">
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
+        {feedback && <StatusNotice tone="info">{feedback}</StatusNotice>}
       </div>
       {editing && (editing === 'new' ? canCreate : canEdit) && <Card className="p-4 sm:p-6">
         <h3 className="mb-4 text-lg font-semibold text-ink">{current ? 'Edit agenda' : 'Tambah agenda'}</h3>

@@ -41,6 +41,7 @@ import {
 } from './utils/cmsLogic';
 import { Navbar, Footer } from './components/NavbarFooter';
 import { BackToTopButton } from './components/DesignSystemUI';
+import { ErrorPage, Spinner } from './components/FeedbackState';
 import { PageTransitionShell } from './components/PageTransitionShell';
 import { getThemeImageUrl } from './utils/mediaRegistry';
 import {
@@ -90,28 +91,24 @@ class RouteErrorBoundary extends React.Component<
   render() {
     if (!this.state.hasError) return this.props.children;
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center space-y-4" role="alert">
-        <h1 className="text-2xl font-bold text-ink">Halaman tidak dapat dimuat</h1>
-        <p className="text-sm text-ink-muted">
-          Terjadi kesalahan saat membuka halaman ini. Muat ulang halaman untuk mencoba lagi.
-        </p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="px-5 py-2.5 min-h-11 rounded-full bg-brand-700 text-white text-sm font-semibold cursor-pointer hover:bg-brand-800"
-        >
-          Muat Ulang
-        </button>
-      </div>
+      <ErrorPage
+        title="Halaman tidak dapat dimuat"
+        description="Terjadi kesalahan saat membuka halaman ini. Coba muat ulang, atau kembali ke beranda untuk melanjutkan."
+        onRetry={() => window.location.reload()}
+        onHome={() => window.location.assign('/')}
+      />
     );
   }
 }
 
 const RouteFallback = () => (
   <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 py-16" aria-busy="true">
-    <div className="h-8 w-56 rounded bg-surface animate-pulse" />
-    <div className="mt-6 h-40 rounded-2xl bg-surface animate-pulse" />
-    <span className="sr-only">Memuat halaman…</span>
+    <div className="flex items-center gap-3 text-sm font-medium text-ink-muted">
+      <Spinner className="h-5 w-5" />
+      <span role="status">Memuat halaman...</span>
+    </div>
+    <div className="mt-6 h-8 w-56 rounded bg-surface animate-pulse motion-reduce:animate-none" />
+    <div className="mt-6 h-40 rounded-2xl bg-surface animate-pulse motion-reduce:animate-none" />
   </div>
 );
 

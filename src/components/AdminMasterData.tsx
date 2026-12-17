@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Card, Field } from './DesignSystemUI';
+import { StatusNotice } from './FeedbackState';
 import type { CmsDocument } from '../utils/adminManagement';
 import { deleteMasterData, editMasterData } from '../utils/masterDataEdits';
 
@@ -102,9 +103,9 @@ export const AdminMasterData: React.FC<AdminMasterDataProps> = ({
           </Button>
         ))}
       </div>
-      <div aria-live="polite" className="text-sm">
-        {error && <p role="alert" className="text-danger">{error}</p>}
-        {feedback && <p className="text-ink">{feedback}</p>}
+      <div aria-live="polite" className="space-y-2 text-sm">
+        {error && <StatusNotice tone="error">{error}</StatusNotice>}
+        {feedback && <StatusNotice tone="info">{feedback}</StatusNotice>}
       </div>
       <Card className="p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

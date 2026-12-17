@@ -36,7 +36,7 @@ export const PageTransitionShell: React.FC<PageTransitionShellProps> = ({
         initial={preset.initial}
         animate={preset.animate}
         exit={preset.exit}
-        className="w-full will-change-[opacity,transform]"
+        className={routeKey === '/admin' ? 'w-full' : 'w-full will-change-[opacity,transform]'}
       >
         {children}
       </motion.div>

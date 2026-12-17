@@ -82,7 +82,7 @@ async page => {
   }
   await p.getByRole('button', { name: 'Komisariat', exact: true }).click();
   await p.getByRole('button', { name: 'Hapus ' + fixture.orgUnits.find(unit => unit.scope === 'komisariat').name, exact: true }).click();
-  if (!(await p.getByRole('alert').allTextContents()).some(text => text.includes('masih digunakan'))) throw new Error('Missing reference guard');
+   await p.getByRole('alert').filter({ hasText: 'masih digunakan' }).waitFor();
   results.push('referenced master deletion: blocked');
   await p.getByRole('button', { name: 'Agenda', exact: true }).first().click();
   await p.getByRole('button', { name: 'Tambah agenda', exact: true }).click();
@@ -93,7 +93,7 @@ async page => {
   await p.locator('#agenda-category').selectOption({ index: 1 });
   await p.locator('#agenda-summary').fill('Ringkasan pengujian saja.');
   await p.getByRole('button', { name: 'Terapkan agenda', exact: true }).click();
-  if (!(await p.getByRole('alert').allTextContents()).some(text => text.includes('Tanggal selesai'))) throw new Error('Missing date guard');
+   await p.getByRole('alert').filter({ hasText: 'Tanggal selesai' }).waitFor();
   await p.locator('#agenda-end-date').fill('2030-02-10');
   await p.getByRole('button', { name: 'Terapkan agenda', exact: true }).click();
   await p.getByRole('button', { name: 'Edit agenda Agenda Uji', exact: true }).click();
