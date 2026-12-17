@@ -81,6 +81,52 @@
   }
 }
 
+.admin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 45%) transparent;
+}
+
+.admin-scrollbar:hover,
+.admin-scrollbar:focus-within {
+  scrollbar-color: rgb(255 255 255 / 70%) transparent;
+}
+
+.admin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.admin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: rgb(255 255 255 / 45%);
+}
+
+.admin-scrollbar:hover::-webkit-scrollbar-thumb,
+.admin-scrollbar:focus-within::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 70%);
+}
+
+.admin-content {
+  overflow-wrap: anywhere;
+}
+
+.admin-content .grid > *,
+.admin-content :is(input, select, textarea) {
+  min-width: 0;
+}
+
+.admin-content :is(input, select, textarea, button, .whitespace-nowrap) {
+  max-width: 100%;
+}
+
+.admin-content :is(button, .whitespace-nowrap) {
+  white-space: normal;
+}
+
 @keyframes partner-marquee-scroll {
   from {
     transform: translate3d(0, 0, 0);

@@ -736,7 +736,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           </div>
         </div>
 
-        <nav aria-label="Modul panel pengurus" className="mt-8 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+        <nav aria-label="Modul panel pengurus" className="admin-scrollbar mt-8 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
           {visibleTabs.map(([tab, label, Icon]) => (
             <button
               key={tab}
@@ -802,7 +802,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
         </div>
       </aside>
 
-      <div className="min-w-0">
+      <div className="admin-content min-w-0">
       {/* Admin-only top bar — the panel runs as its own shell, separate from
           the public site chrome (no public navbar/footer on /admin). */}
       <header className="sticky top-0 z-40 bg-navy-900 text-white shadow-md lg:hidden">
@@ -858,7 +858,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             )}
           </nav>
         </div>
-        <nav aria-label="Modul panel pengurus" className="mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 pb-2 sm:justify-start sm:gap-2 sm:px-6 md:px-8">
+        <nav aria-label="Modul panel pengurus" className="admin-scrollbar mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 pb-2 sm:justify-start sm:gap-2 sm:px-6 md:px-8">
           {visibleTabs.map(([tab, label, Icon]) => (
             <button
               key={tab}
@@ -1063,9 +1063,9 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       {management && selectedTab === 'agenda' && <AdminAgenda document={management.document} onChange={management.onChange} canCreate={can('agenda', 'create')} canEdit={can('agenda', 'edit')} canDelete={can('agenda', 'delete')} />}
       {/* TAB 1: MODUL BERITA */}
       {selectedTab === 'berita' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
           {/* Left 7 Cols: Editorial List */}
-          <div className="lg:col-span-7 space-y-4">
+          <div className="min-w-0 xl:col-span-7 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-ink">
                 Daftar Artikel & Status Penerbitan
@@ -1089,7 +1089,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             )}
 
             <div className="flex flex-col sm:flex-row gap-2">
-              <label className="relative flex-1">
+              <label className="relative min-w-0 flex-1">
                 <span className="sr-only">Cari artikel</span>
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none" />
                 <input
@@ -1269,7 +1269,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           </div>
 
           {/* Right 5 Cols: Sticky Create New Article Form (P2-8) */}
-          <Card className="lg:col-span-5 p-4 sm:p-6 space-y-4 lg:sticky lg:top-36">
+          <Card className="min-w-0 xl:col-span-5 p-4 sm:p-6 space-y-4">
             <h2 className="text-lg font-bold text-brand-700 flex items-center gap-2">
               <Plus className="w-5 h-5" /> Buat Berita / Pengumuman Baru
             </h2>
@@ -1482,13 +1482,13 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-5 gap-3 md:gap-4">
               {divisions.map((div, idx) => (
                 <div
                   key={div.id}
                   className={`p-4 rounded-xl bg-surface border border-line space-y-2 ${
                     idx === divisions.length - 1 && divisions.length % 2 === 1
-                      ? 'sm:col-span-2 lg:col-span-1'
+                      ? 'sm:col-span-2 2xl:col-span-1'
                       : ''
                   }`}
                 >
@@ -1501,8 +1501,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           </Card>
 
           {/* Program Kerja List + Add Program Form (P1-5 Fixed: Programs are editable!) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
-            <div className="lg:col-span-7 space-y-3">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
+            <div className="min-w-0 xl:col-span-7 space-y-3">
               <h3 className="text-lg font-bold text-ink">
                 Daftar Program Kerja Aktif ({programs.length})
               </h3>
@@ -1525,7 +1525,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               </div>
             </div>
 
-            <Card className="lg:col-span-5 p-4 sm:p-6 space-y-4">
+            <Card className="min-w-0 xl:col-span-5 p-4 sm:p-6 space-y-4">
               <h3 className="text-base font-bold text-brand-700">
                 Tambah Program Kerja ke Divisi Master
               </h3>
@@ -1607,8 +1607,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
 
       {/* TAB 3: PENGURUS WILAYAH & 3 KOMISARIAT KAMPUS (PRD v1.2 Section 7 & 8.4) */}
       {selectedTab === 'pengurus' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
-          <div className="lg:col-span-7 space-y-4">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
+          <div className="min-w-0 xl:col-span-7 space-y-4">
             <h2 className="text-lg font-bold text-ink">
               Daftar Pengurus per Unit (Wilayah & Tiga Komisariat)
             </h2>
@@ -1666,7 +1666,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             )}
           </div>
 
-          <Card className="lg:col-span-5 p-4 sm:p-6 space-y-4">
+          <Card className="min-w-0 xl:col-span-5 p-4 sm:p-6 space-y-4">
             <h3 className="text-base font-bold text-brand-700">
               Tambah Pengurus (Wilayah atau Komisariat)
             </h3>

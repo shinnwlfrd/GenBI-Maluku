@@ -14,6 +14,7 @@
 - Status memuat memakai indikator visual dan `aria-busy`; notifikasi sukses dan gagal memakai komponen `StatusNotice` dengan `role="status"` atau `role="alert"`. Halaman 404 dan batas error rute memakai `ErrorPage` dengan tindakan pemulihan. Animasi menghormati `prefers-reduced-motion`.
 - Notifikasi mengambang di atas tombol bawah, tidak menambah konten di atas top bar. Urutannya: muncul 0,2 detik, memanjang sambil menampilkan informasi 0,5 detik, bertahan 1,5 detik, lalu menutup 0,5 detik. Status proses tetap tampil sampai proses selesai.
 - Informasi akun dan tombol keluar berada di dasar sidebar desktop yang fixed; hanya daftar modulnya yang bergulir. Pada layar kecil tanpa sidebar, tombol keluar tersedia di header.
+- Scrollbar navigasi memakai jalur transparan dan thumb tipis, lebih terlihat saat hover atau fokus. Panel daftar/formulir baru berdampingan mulai 1280 px agar ruang sidebar tidak memampatkan konten; kartu divisi memakai lima kolom mulai 1536 px.
 
 ## Persiapan rilis
 
@@ -47,7 +48,7 @@ npm run build
 
 `npm test` mencakup seluruh tes utilitas dan `tests/api/*.test.ts`; tes tidak ditempatkan di folder endpoint serverless.
 
-Pengujian browser tersimpan di `scripts/admin-management.browser.js`, `scripts/photo-upload.browser.js`, dan `scripts/feedback-states.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
+Pengujian browser tersimpan di `scripts/admin-management.browser.js`, `scripts/photo-upload.browser.js`, `scripts/feedback-states.browser.js`, dan `scripts/admin-layout.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
 
 Prasyarat: dev server pada `http://localhost:3000` dan hasil build pada preview `http://localhost:4173`.
 Script memakai fixture bawaan yang diberi nama pengujian dan respons API tiruan. Tidak ada permintaan yang mengubah database produksi.
@@ -69,6 +70,7 @@ Alur yang diperiksa:
 - Sampel animasi browser memeriksa fase muncul, memanjang, bertahan, menutup, dan hilangnya notifikasi sekitar 2,7 detik setelah ditampilkan.
 - Halaman 404 dapat dipulihkan ke beranda dan tidak meluap pada lebar 375 px; mode `prefers-reduced-motion` tidak menampilkan transformasi.
 - Layout pada lebar 375, 812, dan 1440 piksel.
+- Regresi layout memeriksa 12 modul pada delapan ukuran 320–1536 px (96 keadaan), enam keadaan editor, teks panjang, scroll tabel lokal, dan akses keyboard ke modul sidebar terakhir. Pemeriksaan mencakup overflow di dalam kartu, bukan hanya lebar dokumen.
 - Divisi kosong menonaktifkan formulir program dengan petunjuk pemulihan.
 
 Tes API menggunakan handler asli dengan dependensi penyimpanan terisolasi. Tes tersebut memeriksa autentikasi, penolakan izin langsung, validasi, penyimpanan CAS, arsip, proyeksi publik, hash kata sandi, dan revisi akun.
