@@ -59,6 +59,7 @@ async page => {
   await p.goto('http://localhost:4173/admin', { waitUntil: 'domcontentloaded' });
   await p.getByRole('button', { name: 'Pengurus dan komisariat', exact: true }).first().click();
   const activeTarget = state.document.members.find(member => member.id === 'mem-w4');
+  await p.getByText(activeTarget.name, { exact: true }).scrollIntoViewIfNeeded();
   await p.getByLabel('Unggah foto ' + activeTarget.name, { exact: true }).setInputFiles({ name: 'transparent.png', mimeType: 'image/png', buffer: png });
   await p.waitForFunction(name => [...document.images].some(image => image.alt === 'Foto ' + name && image.src.startsWith('data:image/webp;base64,')), activeTarget.name);
   await p.getByRole('button', { name: 'Simpan perubahan', exact: true }).click();
@@ -66,7 +67,7 @@ async page => {
   const activeSaved = state.document.members.find(member => member.id === 'mem-w4');
   if (!activeSaved.photoUrl?.startsWith('data:image/webp;base64,') || !activeSaved.photoConsent) throw new Error('Active member photo was not saved as WebP');
   results.push('active officer photo upload: preview and save as WebP');
-  await p.getByRole('button', { name: 'Periode kepengurusan', exact: true }).first().click();
+  await p.getByRole('button', { name: 'Periode Kepengurusan Baru', exact: true }).click();
   await p.getByRole('button', { name: 'Tambah pengurus', exact: true }).click();
   await p.locator('#leadership-name').fill('Pengurus Foto Draf');
   await p.locator('#leadership-role').fill('Ketua Umum');

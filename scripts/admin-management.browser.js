@@ -101,14 +101,16 @@ async page => {
   await p.getByRole('button', { name: 'Terapkan agenda', exact: true }).click();
   await p.getByRole('button', { name: 'Hapus agenda Agenda Uji Edit', exact: true }).click();
   results.push('agenda CRUD, optional division, invalid end date: pass');
-  await p.getByRole('button', { name: 'Periode kepengurusan', exact: true }).first().click();
+  await p.getByRole('button', { name: 'Pengurus dan komisariat', exact: true }).first().click();
+  await p.getByRole('button', { name: 'Periode Kepengurusan Baru', exact: true }).click();
   await p.locator('#leadership-period').fill('2030-2031');
   await p.getByRole('button', { name: 'Buat draf periode', exact: true }).click();
   await p.getByRole('button', { name: 'Tambah pengurus', exact: true }).click();
   await p.locator('#leadership-name').fill('Pengurus Uji');
   await p.locator('#leadership-role').fill('Ketua Umum');
-  if (await p.getByRole('checkbox').isChecked()) throw new Error('Consent must default off');
-  await p.getByRole('checkbox').check();
+  const draftConsent = p.getByRole('checkbox', { name: 'Pengurus sudah menyetujui publikasi foto di situs dan arsip publik.', exact: true });
+  if (await draftConsent.isChecked()) throw new Error('Consent must default off');
+  await draftConsent.check();
   await p.getByRole('button', { name: 'Terapkan pengurus', exact: true }).click();
   await p.getByRole('button', { name: 'Edit pengurus Pengurus Uji', exact: true }).click();
   await p.locator('#leadership-name').fill('Pengurus Uji Edit');
@@ -142,7 +144,7 @@ async page => {
   if (await publicPage.getByRole('img', { name: 'Foto Pengurus Uji Edit', exact: true }).count()) throw new Error('A person without an uploaded photo received a fabricated portrait');
   results.push('public new officer without uploaded photo: initials, no fabricated portrait');
   await publicPage.close();
-  await p.getByRole('button', { name: 'Periode kepengurusan', exact: true }).first().click();
+  await p.getByRole('button', { name: 'Pengurus dan komisariat', exact: true }).first().click();
   for (const width of [375, 812, 1440]) {
     await p.setViewportSize({ width, height: 900 });
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);

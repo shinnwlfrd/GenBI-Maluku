@@ -13,8 +13,9 @@
 - Unggah foto pengurus menerima PNG, JPEG, atau WebP maksimal 10 MB, diperkecil ke sisi terpanjang 640 px, dan disimpan sebagai WebP agar transparansi PNG tetap terjaga. Foto tanpa persetujuan publikasi tetap tersimpan di panel, tetapi tidak ditampilkan ke publik.
 - Status memuat memakai indikator visual dan `aria-busy`; notifikasi sukses dan gagal memakai komponen `StatusNotice` dengan `role="status"` atau `role="alert"`. Halaman 404 dan batas error rute memakai `ErrorPage` dengan tindakan pemulihan. Animasi menghormati `prefers-reduced-motion`.
 - Notifikasi mengambang di atas tombol bawah, tidak menambah konten di atas top bar. Urutannya: muncul 0,2 detik, memanjang sambil menampilkan informasi 0,5 detik, bertahan 1,5 detik, lalu menutup 0,5 detik. Status proses tetap tampil sampai proses selesai.
-- Informasi akun dan tombol keluar berada di dasar sidebar desktop yang fixed; hanya daftar modulnya yang bergulir. Pada layar kecil tanpa sidebar, tombol keluar tersedia di header.
-- Scrollbar navigasi memakai jalur transparan dan thumb tipis, lebih terlihat saat hover atau fokus. Panel daftar/formulir baru berdampingan mulai 1280 px agar ruang sidebar tidak memampatkan konten; kartu divisi memakai lima kolom mulai 1536 px.
+- Informasi akun dan tombol keluar berada ringkas di dasar sidebar desktop yang fixed tanpa kartu pembungkus; tombol keluar sejajar dengan keterangan pengguna di kanan. Hanya daftar modulnya yang bergulir. Pada layar kecil tanpa sidebar, tombol keluar tersedia di header.
+- Scrollbar navigasi benar-benar tersembunyi saat tidak digunakan dan hanya muncul selama guliran, lalu hilang sekitar 0,7 detik setelah guliran berhenti. Panel daftar/formulir baru berdampingan mulai 1280 px agar ruang sidebar tidak memampatkan konten; kartu divisi memakai lima kolom mulai 1536 px.
+- Halaman Pengurus dan komisariat memuat susunan aktif serta pergantian kepengurusan dalam satu modul. Tombol Periode Kepengurusan Baru di kanan atas membuka formulir periode; izin pengurus aktif dan kepengurusan tetap diperiksa terpisah.
 
 ## Persiapan rilis
 
@@ -91,7 +92,7 @@ Alur yang diperiksa:
 - Sampel animasi browser memeriksa fase muncul, memanjang, bertahan, menutup, dan hilangnya notifikasi sekitar 2,7 detik setelah ditampilkan.
 - Halaman 404 dapat dipulihkan ke beranda dan tidak meluap pada lebar 375 px; mode `prefers-reduced-motion` tidak menampilkan transformasi.
 - Layout pada lebar 375, 812, dan 1440 piksel.
-- Regresi layout memeriksa 12 modul pada delapan ukuran 320–1536 px (96 keadaan), enam keadaan editor, teks panjang, scroll tabel lokal, dan akses keyboard ke modul sidebar terakhir. Pemeriksaan mencakup overflow di dalam kartu, bukan hanya lebar dokumen.
+- Regresi layout memeriksa 11 modul pada delapan ukuran 320–1536 px (88 keadaan), enam keadaan editor, teks panjang, scroll tabel lokal, akses keyboard ke modul sidebar terakhir, scrollbar yang hanya tampil saat digulir, serta bar akun sidebar yang ringkas tanpa kartu. Pemeriksaan mencakup overflow di dalam kartu, bukan hanya lebar dokumen.
 - Divisi kosong menonaktifkan formulir program dengan petunjuk pemulihan.
 
 Tes API menggunakan handler asli dengan dependensi penyimpanan terisolasi. Tes tersebut memeriksa autentikasi, penolakan izin langsung, validasi, penyimpanan CAS, arsip, proyeksi publik, hash kata sandi, dan revisi akun.

@@ -51,13 +51,48 @@ async page => {
   if (failures.length) throw new Error('Admin content overflows its container: ' + JSON.stringify(failures));
 
   await p.setViewportSize({ width: 1024, height: 600 });
-  const sidebar = await p.locator('aside nav').evaluate(el => {
+  const sidebarNav = p.locator('aside nav');
+  const thumbColor = () => sidebarNav.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar-thumb').backgroundColor);
+  await sidebarNav.waitForFunction(el => !el.classList.contains('admin-scrollbar-scrolling'), null, { timeout: 2000 });
+  await p.evaluate(() => document.activeElement?.blur());
+  if (await thumbColor() !== 'rgba(0, 0, 0, 0)') throw new Error(`Sidebar scrollbar must be hidden while idle, got ${await thumbColor()}`);
+  await sidebarNav.hover();
+  if (await thumbColor() !== 'rgba(0, 0, 0, 0)') throw new Error('Sidebar scrollbar must not appear on hover alone');
+  const sidebar = await sidebarNav.evaluate(el => {
     const style = getComputedStyle(el);
     el.scrollTop = el.scrollHeight;
+    el.dispatchEvent(new Event('scroll', { bubbles: true }));
     return { width: style.scrollbarWidth, color: style.scrollbarColor, scrollable: el.scrollTop > 0 };
   });
-  if (sidebar.width !== 'thin' || !sidebar.scrollable || !sidebar.color.includes('0, 0, 0, 0')) {
-    throw new Error('Sidebar must retain scrolling with a thin scrollbar and transparent track: ' + JSON.stringify(sidebar));
+  await sidebarNav.waitForFunction(el => el.classList.contains('admin-scrollbar-scrolling'));
+  const thumbWhileScrolling = await thumbColor();
+  if (sidebar.width !== 'thin' || !sidebar.scrollable || !sidebar.color.includes('0, 0, 0, 0') || thumbWhileScrolling === 'rgba(0, 0, 0, 0)') {
+    throw new Error('Sidebar must show its scrollbar only while scrolling: ' + JSON.stringify({ sidebar, thumbWhileScrolling }));
+  }
+  await sidebarNav.waitForFunction(el => !el.classList.contains('admin-scrollbar-scrolling'), null, { timeout: 2000 });
+  if (await thumbColor() !== 'rgba(0, 0, 0, 0)') throw new Error('Sidebar scrollbar must disappear after scrolling stops');
+  const accountBar = await p.locator('aside').evaluate(root => {
+    const group = root.querySelector('[aria-label="Akun admin"]');
+    const info = group?.querySelector('div');
+    const logout = group?.querySelector('button');
+    if (!group || !info || !logout) return null;
+    const groupRect = group.getBoundingClientRect();
+    const infoRect = info.getBoundingClientRect();
+    const logoutRect = logout.getBoundingClientRect();
+    const style = getComputedStyle(group);
+    return {
+      hasBeritaPublik: root.textContent.includes('Berita Publik'),
+      borderTopWidth: style.borderTopWidth,
+      backgroundColor: style.backgroundColor,
+      height: groupRect.height,
+      centerDelta: Math.abs((infoRect.top + infoRect.height / 2) - (logoutRect.top + logoutRect.height / 2)),
+      logoutIsRight: logoutRect.left > infoRect.right,
+    };
+  });
+  if (!accountBar || accountBar.hasBeritaPublik || accountBar.borderTopWidth !== '0px' ||
+      accountBar.backgroundColor !== 'rgba(0, 0, 0, 0)' || accountBar.height > 48 ||
+      accountBar.centerDelta > 2 || !accountBar.logoutIsRight) {
+    throw new Error('Sidebar account bar must be compact, card-free, and right-aligned: ' + JSON.stringify(accountBar));
   }
   const auditButton = p.getByRole('button', { name: 'Audit log', exact: true }).first();
   await auditButton.focus();

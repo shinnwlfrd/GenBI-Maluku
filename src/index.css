@@ -83,11 +83,10 @@
 
 .admin-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 45%) transparent;
+  scrollbar-color: transparent transparent;
 }
 
-.admin-scrollbar:hover,
-.admin-scrollbar:focus-within {
+.admin-scrollbar-scrolling {
   scrollbar-color: rgb(255 255 255 / 70%) transparent;
 }
 
@@ -102,11 +101,10 @@
 
 .admin-scrollbar::-webkit-scrollbar-thumb {
   border-radius: 6px;
-  background: rgb(255 255 255 / 45%);
+  background: transparent;
 }
 
-.admin-scrollbar:hover::-webkit-scrollbar-thumb,
-.admin-scrollbar:focus-within::-webkit-scrollbar-thumb {
+.admin-scrollbar-scrolling::-webkit-scrollbar-thumb {
   background: rgb(255 255 255 / 70%);
 }
 

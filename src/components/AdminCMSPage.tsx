@@ -119,7 +119,6 @@ interface AdminCMSPageProps {
 type AdminTab =
   | 'dashboard'
   | 'master'
-  | 'kepengurusan'
   | 'users'
   | 'agenda'
   | 'berita'
@@ -257,6 +256,16 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   const can = (page: AdminPage, action: 'view' | 'create' | 'edit' | 'delete' = 'view') =>
     !management || hasPermission(management.user, page, action);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [adminNavScrolling, setAdminNavScrolling] = useState(false);
+  const adminNavScrollTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (adminNavScrollTimer.current !== null) window.clearTimeout(adminNavScrollTimer.current);
+  }, []);
+  const handleAdminNavScroll = () => {
+    setAdminNavScrolling(true);
+    if (adminNavScrollTimer.current !== null) window.clearTimeout(adminNavScrollTimer.current);
+    adminNavScrollTimer.current = window.setTimeout(() => setAdminNavScrolling(false), 700);
+  };
 
   // New Article State (restored from the autosaved draft, if any)
   const draftKey = `${POST_DRAFT_KEY}:${management?.user.id ?? 'local'}`;
@@ -708,7 +717,6 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   const adminTabs = [
     ['dashboard', 'Dashboard', Briefcase],
     ['master', 'Master data', Briefcase],
-    ['kepengurusan', 'Periode kepengurusan', Users],
     ['users', 'Manajemen user', Users],
     ['agenda', 'Agenda', Award],
     ['berita', 'Berita dan kegiatan', FileText],
@@ -719,7 +727,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
     ['pelanggan', 'Pelanggan buletin', Mail],
     ['audit', 'Audit log', History],
   ] as const;
-  const visibleTabs = adminTabs.filter(([tab]) => can(tab) && (tab !== 'users' || currentRole === 'Super Admin'));
+  const visibleTabs = adminTabs.filter(([tab]) => (tab === 'pengurus' ? can('pengurus') || can('kepengurusan') : can(tab)) && (tab !== 'users' || currentRole === 'Super Admin'));
   const selectedTab = visibleTabs.some(([tab]) => tab === activeTab) ? activeTab : visibleTabs[0]?.[0];
 
   return (
@@ -736,7 +744,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           </div>
         </div>
 
-        <nav aria-label="Modul panel pengurus" className="admin-scrollbar mt-8 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+        <nav aria-label="Modul panel pengurus" onScroll={handleAdminNavScroll} className={`admin-scrollbar ${adminNavScrolling ? 'admin-scrollbar-scrolling' : ''} mt-8 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1`}>
           {visibleTabs.map(([tab, label, Icon]) => (
             <button
               key={tab}
@@ -764,25 +772,17 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
           >
             Beranda Publik
           </AppLink>
-          <AppLink
-            to="/berita"
-            onNavigate={onNavigate}
-            className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white"
-          >
-            Berita Publik
-          </AppLink>
           {management && (
-            <div role="group" aria-label="Akun admin" className="rounded-lg border border-white/15 bg-white/10 p-3">
-              <p className="truncate text-sm font-semibold text-white">{management.user.name}</p>
-              <p className="truncate text-xs text-white/70">{management.user.username}</p>
-              <span className="mt-2 inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold">
-                {management.user.role}
-              </span>
+            <div role="group" aria-label="Akun admin" className="flex min-h-11 items-center justify-between gap-3 px-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold leading-tight text-white">{management.user.name}</p>
+                <p className="truncate text-xs leading-tight text-white/70">{management.user.username} · {management.user.role}</p>
+              </div>
               <button
                 type="button"
                 onClick={onLogout}
                 disabled={management.busy}
-                className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-lg border-t border-white/15 pt-2 text-left text-sm font-semibold text-white/85 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
                 Keluar
@@ -858,7 +858,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             )}
           </nav>
         </div>
-        <nav aria-label="Modul panel pengurus" className="admin-scrollbar mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 pb-2 sm:justify-start sm:gap-2 sm:px-6 md:px-8">
+        <nav aria-label="Modul panel pengurus" onScroll={handleAdminNavScroll} className={`admin-scrollbar ${adminNavScrolling ? 'admin-scrollbar-scrolling' : ''} mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 pb-2 sm:justify-start sm:gap-2 sm:px-6 md:px-8`}>
           {visibleTabs.map(([tab, label, Icon]) => (
             <button
               key={tab}
@@ -1058,7 +1058,6 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
         </div>
       )}
       {management && selectedTab === 'master' && <AdminMasterData document={management.document} onChange={management.onChange} canCreate={can('master', 'create')} canEdit={can('master', 'edit')} canDelete={can('master', 'delete')} />}
-      {management && selectedTab === 'kepengurusan' && <AdminLeadership document={management.document} onChange={management.onChange} onActivate={management.onActivate} canCreate={can('kepengurusan', 'create')} canEdit={can('kepengurusan', 'edit')} canDelete={can('kepengurusan', 'delete')} busy={management.busy} />}
       {management && selectedTab === 'users' && <AdminUsersPage />}
       {management && selectedTab === 'agenda' && <AdminAgenda document={management.document} onChange={management.onChange} canCreate={can('agenda', 'create')} canEdit={can('agenda', 'edit')} canDelete={can('agenda', 'delete')} />}
       {/* TAB 1: MODUL BERITA */}
@@ -1607,6 +1606,20 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
 
       {/* TAB 3: PENGURUS WILAYAH & 3 KOMISARIAT KAMPUS (PRD v1.2 Section 7 & 8.4) */}
       {selectedTab === 'pengurus' && (
+        <div className="min-w-0 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold text-ink">Pengurus dan komisariat</h2>
+              <p className="mt-1 text-sm text-ink-muted">Susunan aktif dan pergantian periode berada dalam satu halaman.</p>
+            </div>
+            {management && can('kepengurusan') && (can('kepengurusan', 'create') || can('kepengurusan', 'edit')) && (
+              <Button type="button" onClick={() => document.getElementById('leadership-period')?.focus()}>
+                Periode Kepengurusan Baru
+              </Button>
+            )}
+          </div>
+          {management && can('kepengurusan') && <AdminLeadership document={management.document} onChange={management.onChange} onActivate={management.onActivate} canCreate={can('kepengurusan', 'create')} canEdit={can('kepengurusan', 'edit')} canDelete={can('kepengurusan', 'delete')} busy={management.busy} />}
+          {can('pengurus') && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
           <div className="min-w-0 xl:col-span-7 space-y-4">
             <h2 className="text-lg font-bold text-ink">
@@ -1844,6 +1857,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               </Button>
             </form>
           </Card>
+        </div>
+          )}
         </div>
       )}
 
