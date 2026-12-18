@@ -8,7 +8,7 @@ import {
   INITIAL_IMPACT_STATS, INITIAL_MEMBERS, INITIAL_NEWSLETTER_SUBSCRIBERS,
   INITIAL_ORG_UNITS, INITIAL_PARTNERS, INITIAL_POSTS, INITIAL_PROGRAMS,
   INITIAL_SCHOLARSHIP,
-} from './cmsLogic';
+} from './cmsLogic.js';
 
 export interface MasterData {
   newsCategories: string[];

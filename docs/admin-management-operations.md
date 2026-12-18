@@ -57,6 +57,7 @@ npm run build
 ```
 
 `npm test` mencakup seluruh tes utilitas dan `tests/api/*.test.ts`; tes tidak ditempatkan di folder endpoint serverless.
+`tests/api/runtime.test.ts` juga memeriksa hasil kompilasi ESM dengan Node tanpa resolver TypeScript. Pemeriksaan ini menangkap impor relatif tanpa ekstensi yang dapat lulus di Vite/tsx tetapi gagal saat fungsi Vercel dimuat.
 
 Pengujian browser tersimpan di `scripts/admin-management.browser.js`, `scripts/photo-upload.browser.js`, `scripts/feedback-states.browser.js`, dan `scripts/admin-layout.browser.js` untuk dijalankan dengan Playwright MCP `browser_run_code_unsafe` melalui argumen `filename`.
 
