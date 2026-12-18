@@ -39,6 +39,16 @@ Perubahan akun menaikkan revisi sesi. Akun yang dinonaktifkan, dihapus, atau diu
 - Proyeksi konten database lokal cocok dengan endpoint produksi, dan kredensial bootstrap lokal berhasil diverifikasi pada endpoint login produksi tanpa menampilkan nilainya.
 - Berkas pemulihan belum dijalankan. Pemulihan menimpa dokumen CMS; tinjau lebih dahulu dan jangan menjalankannya sebagai langkah deploy biasa. Simpan salinan cadangan di media cadangan milik pengelola.
 
+## Verifikasi deployment, 18 Desember 2026
+
+- Kandidat kode `3a33857` dibangun dengan environment produksi tanpa mengalihkan domain terlebih dahulu.
+- Deployment `dpl_6dXfr34SnYaCAKLNJRxJwwMQZLr1` lulus pemeriksaan HTTP beranda/aset, halaman admin, penolakan akses tanpa login, bootstrap login dan cookie aman, identitas sesi, CMS privat, endpoint pengguna, penolakan simpan dengan versi lama, proyeksi publik, serta logout.
+- Deployment tersebut dipromosikan ke `https://genbi-maluku.vercel.app`. Pemeriksaan HTTP yang sama pada domain utama lulus tanpa bypass proteksi deployment; isi dan versi CMS tetap sama.
+- Beranda, galeri, dan halaman login admin diperiksa melalui browser pada lebar 375 dan 1440 px. Keenam keadaan tidak meluap, tanpa page error atau respons server 5xx.
+- Pemeriksaan HTTP tidak menyimpan konten: setelah pengujian, isi dan versi CMS tetap sama.
+- Percobaan deployment sebelumnya ditahan karena impor tanpa ekstensi pada modul server. Perbaikan satu impor dan tes ESM tanpa resolver TypeScript ditambahkan; 117 tes, lint, build, dan keempat skrip browser kemudian lulus.
+- Deployment lama sebelum rilis adalah `dpl_Aq6nCKmcizmPyxHwMor71s2evDYy`. Jangan memulihkan data database hanya untuk mengembalikan versi aplikasi; schema yang ditambahkan tidak menghapus data lama.
+
 ## Cara menyimpan dan menangani konflik
 
 - Master, konten, dan draf memakai tombol **Simpan perubahan** pada bilah fixed di bagian bawah panel, bersama **Muat ulang data**.
