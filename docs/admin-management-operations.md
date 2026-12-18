@@ -18,7 +18,7 @@
 
 ## Persiapan rilis
 
-Implementasi berada di branch `feat/admin-management`. Tidak ada migrasi atau deploy produksi yang dijalankan.
+Implementasi sudah digabung ke `main`. Schema Neon diterapkan pada 18 Desember 2026 setelah cadangan dibuat; status deploy dicatat terpisah setelah pemeriksaan endpoint.
 
 1. Buat cadangan database yang dituju melalui fasilitas penyedia database.
 2. Terapkan `db/schema.sql` yang diperbarui. Perubahan menambahkan `admin_users` dan fungsi mutasinya, serta memperbarui pemicu versi konten. **Jangan jalankan seed.**
@@ -28,6 +28,16 @@ Implementasi berada di branch `feat/admin-management`. Tidak ada migrasi atau de
 6. Uji simpan dan penolakan konflik dengan dua sesi terhadap database uji sebelum mengaktifkan periode sungguhan.
 
 Perubahan akun menaikkan revisi sesi. Akun yang dinonaktifkan, dihapus, atau diubah tidak dapat terus menggunakan sesi lama. Pembaruan/hapus memakai revisi akun yang dibaca saat editor dibuka; konflik meminta pemuatan ulang, bukan menimpa pencabutan izin.
+
+## Verifikasi Neon, 18 Desember 2026
+
+- Cadangan logis sebelum migrasi tersedia di luar repositori: `F:\genbi-maluku-backups\before-admin-2026-12-18T02-55-53.918Z.json`, berkas pemulihan `.restore.sql`, serta checksum `.sha256` dengan awalan nama yang sama. Folder dibatasi untuk akun Windows pelaksana.
+- Saat pencadangan, satu-satunya tabel aplikasi pada schema `public` adalah `site_content`. Cadangan mencakup seluruh baris tabel tersebut, definisi kolom/constraint, serta fungsi dan trigger yang disentuh migrasi. Berkas dibaca ulang dan checksum diverifikasi sebelum perubahan schema.
+- `db/schema.sql` diterapkan dalam transaksi. Uji create/update akun, penolakan revisi lama, perlindungan Super Admin terakhir, pembaruan versi konten, serta penolakan CAS lama lulus terhadap Neon nyata.
+- Akun dan pembaruan konten untuk pengujian dibatalkan menggunakan savepoint. Saat commit, isi dan versi CMS sama persis dengan sebelum migrasi; tidak ada akun uji tersimpan.
+- Handler asli lulus smoke test bootstrap login, sesi, baca CMS privat, query pengguna, penolakan akses tanpa login, serta proyeksi publik terhadap Neon nyata tanpa menulis konten.
+- Proyeksi konten database lokal cocok dengan endpoint produksi, dan kredensial bootstrap lokal berhasil diverifikasi pada endpoint login produksi tanpa menampilkan nilainya.
+- Berkas pemulihan belum dijalankan. Pemulihan menimpa dokumen CMS; tinjau lebih dahulu dan jangan menjalankannya sebagai langkah deploy biasa. Simpan salinan cadangan di media cadangan milik pengelola.
 
 ## Cara menyimpan dan menangani konflik
 
@@ -77,7 +87,7 @@ Tes API menggunakan handler asli dengan dependensi penyimpanan terisolasi. Tes t
 
 ## Batas verifikasi dan batas operasional
 
-- SQL dan persaingan transaksi belum diuji pada PostgreSQL sungguhan. Perlu uji database terpisah sebelum rilis produksi.
+- SQL dasar, trigger versi, CAS lama, dan revisi akun sudah diuji pada Neon nyata. Persaingan banyak koneksi dan aktivasi periode penuh terhadap database nyata belum diuji; jangan memakai periode produksi untuk pengujian.
 - Foto tetap disimpan dalam dokumen CMS, bukan penyimpanan objek baru. Banyak unggahan dapat memperbesar dokumen dan permintaan simpan.
 - Untuk akun yang hanya dapat mengelola master, simpan penggantian nama kategori satu per satu. Kategori lama menggunakan nama sebagai referensi; penggantian nama massal memerlukan ID kategori stabil.
 - Pembatasan percobaan login tetap bersifat per-instans server; tidak ditambahkan penyimpanan rate limit terdistribusi.
