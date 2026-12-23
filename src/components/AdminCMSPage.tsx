@@ -837,7 +837,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shrink-0" aria-hidden="true">
               <img src="/logo-genbi.webp" alt="" width={40} height={40} className="h-full w-full object-contain" />
             </span>
-            <div className="min-w-0">
+            <div className="hidden min-w-0 min-[420px]:block">
               <p className="font-bold leading-tight truncate">GenBI Maluku</p>
             </div>
           </div>
@@ -2347,7 +2347,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-semibold leading-tight transition-colors motion-reduce:transition-none ${selectedTab === tab ? 'bg-gold-500 text-navy-900' : 'text-white/85 hover:bg-white/10 active:bg-white/20'}`}
             >
               <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
-              <span className="max-w-full truncate">{tab === 'pengurus' ? 'Pengurus' : tab === 'berita' ? 'Berita' : label}</span>
+              <span className="max-w-full truncate">{tab === 'pengurus' ? 'Pengurus' : tab === 'berita' ? 'Berita' : tab === 'master' ? 'Master' : label}</span>
             </button>
           ))}
           <button
