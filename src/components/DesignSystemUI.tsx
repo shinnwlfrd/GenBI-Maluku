@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CategoryBadge, MemberOfficer, PartnerItem, VisualTheme } from '../types';
 import {
   DEFAULT_BLUR_DATA_URL,
@@ -185,11 +185,12 @@ export const FadeInUp: React.FC<{
   ariaLabelledBy,
 }) => {
   const initialY = yOffset ?? (animateOnMount ? 20 : 28);
+  const reduceMotion = useReducedMotion();
 
   return (
     <motion.div
       aria-labelledby={ariaLabelledBy}
-      initial={{ opacity: 0, y: initialY }}
+      initial={reduceMotion ? false : { opacity: 0, y: initialY }}
       {...(animateOnMount
         ? {
             animate: { opacity: 1, y: 0 },

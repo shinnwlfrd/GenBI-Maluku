@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { OrganizationUnit, SocialChannel } from '../types';
 import { AppLink, FADE_IN_UP_EASE, FadeInUp } from './DesignSystemUI';
+import { VantaBackdrop } from './VantaBackdrop';
 import {
   Menu,
   X,
@@ -54,8 +55,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-navy-900 text-white border-b border-navy-800 shadow-2xs">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 lg:px-8 h-16 flex items-center justify-between gap-6 md:gap-8">
+    <header className="sticky top-0 isolate z-40 overflow-hidden border-b border-navy-800 bg-navy-900 text-white shadow-2xs">
+      <VantaBackdrop />
+      <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 md:gap-8 md:px-8 lg:px-8">
         {/* Zone 1: Consistent Serif Wordmark */}
         <AppLink
           to="/"

@@ -290,12 +290,9 @@ export const AdminUsersPage: React.FC = () => {
   );
 
   return (
-    <section aria-labelledby="admin-users-heading" className="min-w-0 space-y-6">
+    <section aria-label="Manajemen user" className="min-w-0 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 space-y-2">
-          <h2 id="admin-users-heading" className="text-2xl font-bold text-navy-900">Pengguna dan akses</h2>
-          <p className="max-w-2xl text-sm text-ink-muted">Kelola akun admin, status aktif, dan izin pada setiap halaman.</p>
-        </div>
+        <p className="max-w-2xl text-sm text-ink-muted">Kelola akun admin, status aktif, dan izin pada setiap halaman.</p>
         {editor === null && !loading && !loadError && (
           <Button onClick={() => openEditor()} disabled={saving} className="disabled:cursor-not-allowed">Tambah pengguna</Button>
         )}

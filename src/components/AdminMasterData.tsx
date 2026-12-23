@@ -91,10 +91,7 @@ export const AdminMasterData: React.FC<AdminMasterDataProps> = ({
 
   return (
     <div className="space-y-5 min-w-0">
-      <div>
-        <h2 className="text-xl font-bold text-ink">Data master</h2>
-        <p className="mt-1 text-sm text-ink-muted">Kelola pilihan yang digunakan pada konten dan susunan pengurus. Unit wilayah tetap dipertahankan.</p>
-      </div>
+      <p className="text-sm text-ink-muted">Kelola pilihan yang digunakan pada konten dan susunan pengurus. Unit wilayah tetap dipertahankan.</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Jenis data master">
         {sections.map(section => (
           <Button key={section.kind} variant={kind === section.kind ? 'primary' : 'outline'} aria-pressed={kind === section.kind}

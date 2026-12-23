@@ -8,6 +8,17 @@ export const Spinner: React.FC<{ className?: string }> = ({ className = 'h-4 w-4
   <Loader2 aria-hidden="true" className={`animate-spin motion-reduce:animate-none ${className}`} />
 );
 
+// Skeleton bars shown when loading outlasts a short grace period (slow networks):
+// they reserve the panel shape instead of leaving a blank branded loader.
+export const PanelSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div aria-hidden="true" className={`w-full max-w-sm space-y-3 ${className}`}>
+    <div className="h-4 w-2/3 rounded bg-white/25 animate-pulse motion-reduce:animate-none" />
+    <div className="h-4 w-full rounded bg-white/20 animate-pulse motion-reduce:animate-none" />
+    <div className="h-4 w-5/6 rounded bg-white/20 animate-pulse motion-reduce:animate-none" />
+    <div className="h-24 w-full rounded-xl bg-white/15 animate-pulse motion-reduce:animate-none" />
+  </div>
+);
+
 type StatusTone = 'success' | 'error' | 'info' | 'loading';
 
 const statusSurfaces: Record<StatusTone, string> = {
@@ -42,7 +53,7 @@ function getToastRoot(): HTMLElement | null {
   if (existing) return existing;
   const root = document.createElement('div');
   root.id = 'genbi-toast-root';
-  root.className = 'pointer-events-none fixed inset-x-0 bottom-32 z-50 flex flex-col items-center gap-2 px-4 sm:bottom-24 sm:items-end sm:px-6';
+  root.className = 'pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2 px-4';
   document.body.appendChild(root);
   return root;
 }

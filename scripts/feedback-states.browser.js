@@ -94,7 +94,8 @@ async page => {
       overflow: document.documentElement.scrollWidth > innerWidth,
       targets: [...el.querySelectorAll('button')].every(button => button.getBoundingClientRect().height >= 44),
     }));
-    if (Math.abs(layout.bottom - layout.height) > 2 || layout.overflow || !layout.targets) {
+    const expectedBottom = viewport.width < 1024 ? layout.height - 88 : layout.height;
+    if (Math.abs(layout.bottom - expectedBottom) > 2 || layout.overflow || !layout.targets) {
       throw new Error('Fixed controls layout failed: ' + JSON.stringify({ viewport, layout }));
     }
   }
@@ -119,13 +120,18 @@ async page => {
   const success = p.locator('[role="status"]').filter({ hasText: 'Perubahan berhasil disimpan.' }).first();
   await success.waitFor();
   await p.waitForTimeout(750);
-  const successState = await success.evaluate(el => ({
-    role: el.getAttribute('role'),
-    surface: Boolean(el.querySelector('.bg-success-100')),
-    icon: Boolean(el.querySelector('svg')),
-    opacity: getComputedStyle(el).opacity,
-  }));
-  if (successState.role !== 'status' || !successState.surface || !successState.icon || successState.opacity !== '1') {
+  const successState = await success.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return {
+      role: el.getAttribute('role'),
+      surface: Boolean(el.querySelector('.bg-success-100')),
+      icon: Boolean(el.querySelector('svg')),
+      opacity: getComputedStyle(el).opacity,
+      centerDelta: Math.abs(rect.left + rect.width / 2 - innerWidth / 2),
+      rootTop: document.getElementById('genbi-toast-root')?.getBoundingClientRect().top,
+    };
+  });
+  if (successState.role !== 'status' || !successState.surface || !successState.icon || successState.opacity !== '1' || successState.centerDelta > 2 || successState.rootTop < 16 || successState.rootTop > 24) {
     throw new Error('Success feedback not verified: ' + JSON.stringify(successState));
   }
   await success.waitFor({ state: 'detached', timeout: 3500 });
@@ -137,12 +143,17 @@ async page => {
   await p.getByRole('button', { name: 'Simpan perubahan', exact: true }).click();
   const failure = p.getByRole('alert').filter({ hasText: 'Data server sudah berubah' });
   await failure.waitFor();
-  const failureState = await failure.evaluate(el => ({
-    text: el.textContent,
-    surface: Boolean(el.querySelector('.bg-danger-100')),
-    icon: Boolean(el.querySelector('svg')),
-  }));
-  if (!failureState.surface || !failureState.icon) throw new Error('Failure feedback not verified: ' + JSON.stringify(failureState));
+  const failureState = await failure.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return {
+      text: el.textContent,
+      surface: Boolean(el.querySelector('.bg-danger-100')),
+      icon: Boolean(el.querySelector('svg')),
+      centerDelta: Math.abs(rect.left + rect.width / 2 - innerWidth / 2),
+      rootTop: document.getElementById('genbi-toast-root')?.getBoundingClientRect().top,
+    };
+  });
+  if (!failureState.surface || !failureState.icon || failureState.centerDelta > 2 || failureState.rootTop < 16 || failureState.rootTop > 24) throw new Error('Failure feedback not verified: ' + JSON.stringify(failureState));
 
   const login = await p.context().newPage();
   await login.route('**/api/**', route => {
@@ -199,6 +210,7 @@ async page => {
   await login.close();
 
   const recovery = await p.context().newPage();
+  await recovery.setViewportSize({ width: 1440, height: 900 });
   let loadFailed = true;
   await recovery.route('**/api/**', route => {
     const path = new URL(route.request().url()).pathname;

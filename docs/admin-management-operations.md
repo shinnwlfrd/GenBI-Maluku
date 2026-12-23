@@ -12,10 +12,11 @@
 - Arsip menyimpan salinan data anggota. Galeri publik hanya menampilkan foto dengan persetujuan, atau inisial ketika foto tidak tersedia.
 - Unggah foto pengurus menerima PNG, JPEG, atau WebP maksimal 10 MB, diperkecil ke sisi terpanjang 640 px, dan disimpan sebagai WebP agar transparansi PNG tetap terjaga. Foto tanpa persetujuan publikasi tetap tersimpan di panel, tetapi tidak ditampilkan ke publik.
 - Status memuat memakai indikator visual dan `aria-busy`; notifikasi sukses dan gagal memakai komponen `StatusNotice` dengan `role="status"` atau `role="alert"`. Halaman 404 dan batas error rute memakai `ErrorPage` dengan tindakan pemulihan. Animasi menghormati `prefers-reduced-motion`.
-- Notifikasi mengambang di atas tombol bawah, tidak menambah konten di atas top bar. Urutannya: muncul 0,2 detik, memanjang sambil menampilkan informasi 0,5 detik, bertahan 1,5 detik, lalu menutup 0,5 detik. Status proses tetap tampil sampai proses selesai.
+- Notifikasi mengambang di tengah atas layar tanpa menggeser tata letak konten. Urutannya: muncul 0,2 detik, memanjang sambil menampilkan informasi 0,5 detik, bertahan 1,5 detik, lalu menutup 0,5 detik. Status proses tetap tampil sampai proses selesai.
 - Informasi akun dan tombol keluar berada ringkas di dasar sidebar desktop yang fixed tanpa kartu pembungkus; tombol keluar sejajar dengan keterangan pengguna di kanan. Hanya daftar modulnya yang bergulir. Pada layar kecil tanpa sidebar, tombol keluar tersedia di header.
 - Scrollbar navigasi benar-benar tersembunyi saat tidak digunakan dan hanya muncul selama guliran, lalu hilang sekitar 0,7 detik setelah guliran berhenti. Panel daftar/formulir baru berdampingan mulai 1280 px agar ruang sidebar tidak memampatkan konten; kartu divisi memakai lima kolom mulai 1536 px.
 - Halaman Pengurus dan komisariat memuat susunan aktif serta pergantian kepengurusan dalam satu modul. Tombol Periode Kepengurusan Baru di kanan atas membuka formulir periode; izin pengurus aktif dan kepengurusan tetap diperiksa terpisah.
+- Judul modul hanya tampil sekali pada bagian atas layout. Heading isi yang mengulang nama modul pada Master data, Agenda, Manajemen user, dan Pengurus dihapus; subjudul yang berbeda tetap dipertahankan.
 
 ## Persiapan rilis
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CmsDocument, memberGroupLabel } from '../utils/adminManagement';
 import { AdminUserPublic, hasPermission, AdminPage } from '../utils/accessControl';
 import { AdminMasterData } from './AdminMasterData';
+import { VantaBackdrop } from './VantaBackdrop';
 import { AdminLeadership } from './AdminLeadership';
 import { AdminAgenda } from './AdminAgenda';
 import { AdminUsersPage } from './AdminUsersPage';
@@ -53,6 +54,8 @@ import {
 import {
   FileText,
   Briefcase,
+  LayoutDashboard,
+  Database,
   Award,
   Users,
   History,
@@ -68,6 +71,8 @@ import {
   Download,
   RefreshCw,
   LogOut,
+  Menu,
+  X,
 } from 'lucide-react';
 
 interface AdminCMSPageProps {
@@ -265,6 +270,24 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
     setAdminNavScrolling(true);
     if (adminNavScrollTimer.current !== null) window.clearTimeout(adminNavScrollTimer.current);
     adminNavScrollTimer.current = window.setTimeout(() => setAdminNavScrolling(false), 700);
+  };
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [mobileNavOpen]);
+  const selectAdminTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setMobileNavOpen(false);
   };
 
   // New Article State (restored from the autosaved draft, if any)
@@ -715,8 +738,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   );
 
   const adminTabs = [
-    ['dashboard', 'Dashboard', Briefcase],
-    ['master', 'Master data', Briefcase],
+    ['dashboard', 'Dashboard', LayoutDashboard],
+    ['master', 'Master data', Database],
     ['users', 'Manajemen user', Users],
     ['agenda', 'Agenda', Award],
     ['berita', 'Berita dan kegiatan', FileText],
@@ -729,12 +752,14 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
   ] as const;
   const visibleTabs = adminTabs.filter(([tab]) => (tab === 'pengurus' ? can('pengurus') || can('kepengurusan') : can(tab)) && (tab !== 'users' || currentRole === 'Super Admin'));
   const selectedTab = visibleTabs.some(([tab]) => tab === activeTab) ? activeTab : visibleTabs[0]?.[0];
+  const mobilePrimaryTabs = visibleTabs.filter(([tab]) => ['dashboard', 'master', 'pengurus', 'berita'].includes(tab));
 
   return (
-    <div className={`min-h-screen bg-surface lg:pl-72 ${management ? 'pb-28 sm:pb-24' : ''}`}>
+    <div className={`min-h-screen bg-surface lg:pl-72 ${management ? 'pb-48 sm:pb-44 lg:pb-24' : 'pb-24 lg:pb-0'}`}>
       {/* Sidebar desktop (redesign v2): brand + slogan, navigasi modul vertikal,
           dan pintasan publik. Pada mobile, header atas di bawah ini yang dipakai. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col bg-navy-900 p-5 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col overflow-hidden bg-navy-900 p-5 text-white isolate lg:flex">
+        <VantaBackdrop />
         <div className="flex items-center gap-3">
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1" aria-hidden="true">
             <img src="/logo-genbi.webp" alt="" width={40} height={40} className="h-full w-full object-contain" />
@@ -751,7 +776,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               type="button"
               aria-label={label}
               aria-pressed={selectedTab === tab}
-              onClick={() => setActiveTab(tab)}
+              onClick={() => selectAdminTab(tab)}
               className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors motion-reduce:transition-none ${
                 selectedTab === tab
                   ? 'bg-gold-500 font-semibold text-navy-900'
@@ -805,7 +830,8 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       <div className="admin-content min-w-0">
       {/* Admin-only top bar — the panel runs as its own shell, separate from
           the public site chrome (no public navbar/footer on /admin). */}
-      <header className="sticky top-0 z-40 bg-navy-900 text-white shadow-md lg:hidden">
+      <header className="sticky top-0 z-40 overflow-hidden bg-navy-900 text-white shadow-md isolate lg:hidden">
+        <VantaBackdrop />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shrink-0" aria-hidden="true">
@@ -858,22 +884,6 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             )}
           </nav>
         </div>
-        <nav aria-label="Modul panel pengurus" onScroll={handleAdminNavScroll} className={`admin-scrollbar ${adminNavScrolling ? 'admin-scrollbar-scrolling' : ''} mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 pb-2 sm:justify-start sm:gap-2 sm:px-6 md:px-8`}>
-          {visibleTabs.map(([tab, label, Icon]) => (
-            <button
-              key={tab}
-              type="button"
-              aria-label={label}
-              aria-pressed={selectedTab === tab}
-              title={label}
-              onClick={() => setActiveTab(tab)}
-              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-lg transition-colors motion-reduce:transition-none xl:w-auto xl:px-3 ${selectedTab === tab ? 'bg-gold-500 font-semibold text-navy-900 ring-2 ring-white' : 'text-white hover:bg-white/10 active:bg-white/20'}`}
-            >
-              <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
-              <span className="hidden whitespace-nowrap text-xs font-semibold xl:inline">{label}</span>
-            </button>
-          ))}
-        </nav>
       </header>
 
       <SectionBand
@@ -978,7 +988,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
 
       {/* Summary KPI Cards — clickable shortcuts to the matching module
           (Dashboard Jabar reference: stat cards double as navigation). */}
-       {!management && <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+       {!management && <FadeInUp><div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button
           type="button"
           onClick={() => setActiveTab('berita')}
@@ -1031,7 +1041,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
             </div>
           </Card>
         </button>
-      </div>}
+      </div></FadeInUp>}
 
       </SectionBand>
 
@@ -1608,10 +1618,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
       {selectedTab === 'pengurus' && (
         <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-xl font-bold text-ink">Pengurus dan komisariat</h2>
-              <p className="mt-1 text-sm text-ink-muted">Susunan aktif dan pergantian periode berada dalam satu halaman.</p>
-            </div>
+            <p className="min-w-0 text-sm text-ink-muted">Susunan aktif dan pergantian periode berada dalam satu halaman.</p>
             {management && can('kepengurusan') && (can('kepengurusan', 'create') || can('kepengurusan', 'edit')) && (
               <Button type="button" onClick={() => document.getElementById('leadership-period')?.focus()}>
                 Periode Kepengurusan Baru
@@ -2314,7 +2321,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
         </FadeInUp>
       </SectionBand>
       {management && (
-        <div role="group" aria-label="Tindakan dokumen" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:left-72">
+        <div role="group" aria-label="Tindakan dokumen" className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 border-t border-line bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:bottom-0 lg:left-72">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-ink-muted">{canSave ? 'Ada perubahan belum disimpan' : 'Tidak ada perubahan lokal'}</p>
             <div className="flex flex-wrap gap-2">
@@ -2324,6 +2331,91 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               </Button>
             </div>
           </div>
+        </div>
+      )}
+      <nav aria-label="Navigasi bawah panel admin" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] isolate z-40 overflow-hidden rounded-full border-2 border-white/35 bg-navy-900 text-white shadow-[0_12px_32px_rgba(27,42,74,0.4)] lg:hidden">
+        <VantaBackdrop />
+        <div className="relative mx-auto flex max-w-7xl items-stretch overflow-hidden rounded-full px-1 py-1">
+          {mobilePrimaryTabs.map(([tab, label, Icon]) => (
+            <button
+              key={tab}
+              type="button"
+              aria-label={label}
+              aria-pressed={selectedTab === tab}
+              title={label}
+              onClick={() => selectAdminTab(tab)}
+              className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-semibold leading-tight transition-colors motion-reduce:transition-none ${selectedTab === tab ? 'bg-gold-500 text-navy-900' : 'text-white/85 hover:bg-white/10 active:bg-white/20'}`}
+            >
+              <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+              <span className="max-w-full truncate">{tab === 'pengurus' ? 'Pengurus' : tab === 'berita' ? 'Berita' : label}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-label="Menu navigasi"
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-admin-sidebar"
+            title="Menu navigasi"
+            onClick={() => setMobileNavOpen(true)}
+            className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-semibold leading-tight text-white/85 transition-colors hover:bg-white/10 active:bg-white/20 motion-reduce:transition-none"
+          >
+            <Menu aria-hidden="true" className="h-5 w-5 shrink-0" />
+            <span className="max-w-full truncate">Menu</span>
+          </button>
+        </div>
+      </nav>
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigasi panel admin">
+          <button type="button" aria-label="Tutup menu" onClick={() => setMobileNavOpen(false)} className="absolute inset-0 h-full w-full cursor-pointer bg-navy-900/60" />
+          <aside id="mobile-admin-sidebar" className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-navy-900 p-5 text-white shadow-xl">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1" aria-hidden="true">
+                  <img src="/logo-genbi.webp" alt="" width={40} height={40} className="h-full w-full object-contain" />
+                </span>
+                <p className="truncate font-bold leading-tight">GenBI Maluku</p>
+              </div>
+              <button type="button" autoFocus aria-label="Tutup menu" onClick={() => setMobileNavOpen(false)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white/85 hover:bg-white/10 hover:text-white">
+                <X aria-hidden="true" className="h-5 w-5" />
+              </button>
+            </div>
+            <nav aria-label="Modul panel pengurus" onScroll={handleAdminNavScroll} className={`admin-scrollbar ${adminNavScrolling ? 'admin-scrollbar-scrolling' : ''} mt-6 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1`}>
+              {visibleTabs.map(([tab, label, Icon]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={selectedTab === tab}
+                  onClick={() => selectAdminTab(tab)}
+                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors motion-reduce:transition-none ${selectedTab === tab ? 'bg-gold-500 font-semibold text-navy-900' : 'text-white/85 hover:bg-white/10 active:bg-white/20'}`}
+                >
+                  <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <div className="mt-4 shrink-0 space-y-2 border-t border-white/15 pt-4">
+              <AppLink to="/" onNavigate={path => { setMobileNavOpen(false); onNavigate(path); }} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white">
+                Beranda Publik
+              </AppLink>
+              {management && (
+                <div role="group" aria-label="Akun admin" className="flex min-h-11 items-center justify-between gap-3 px-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold leading-tight text-white">{management.user.name}</p>
+                    <p className="truncate text-xs leading-tight text-white/70">{management.user.username} · {management.user.role}</p>
+                  </div>
+                  <button type="button" onClick={() => { setMobileNavOpen(false); onLogout?.(); }} disabled={management.busy} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
+                    <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    Keluar
+                  </button>
+                </div>
+              )}
+              {!management && <button type="button" aria-expanded={syncOpen} aria-controls="admin-sync-panel" onClick={() => { setSyncOpen(!syncOpen); setMobileNavOpen(false); }} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-semibold text-white/85 hover:bg-white/10 active:bg-white/20">
+                <RefreshCw aria-hidden="true" className="h-5 w-5 shrink-0" />
+                Sinkronisasi
+              </button>}
+            </div>
+          </aside>
         </div>
       )}
       </div>

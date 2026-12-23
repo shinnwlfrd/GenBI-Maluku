@@ -103,7 +103,7 @@ export const AdminAgenda: React.FC<AdminAgendaProps> = ({ document, onChange, ca
   return (
     <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="text-xl font-bold text-ink">Agenda</h2><p className="mt-1 text-sm text-ink-muted">Kelola jadwal kegiatan. Pengaturan pendaftaran yang sudah ada tetap dipertahankan.</p></div>
+        <p className="max-w-2xl text-sm text-ink-muted">Kelola jadwal kegiatan. Pengaturan pendaftaran yang sudah ada tetap dipertahankan.</p>
         {canCreate && <Button onClick={() => beginEdit('new')}>Tambah agenda</Button>}
       </div>
       <div aria-live="polite" className="space-y-2 text-sm">

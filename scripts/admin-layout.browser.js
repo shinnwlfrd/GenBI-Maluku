@@ -20,6 +20,19 @@ async page => {
   });
   await p.goto('http://localhost:4173/admin');
   await p.getByRole('group', { name: 'Tindakan dokumen' }).waitFor();
+  const clickModule = async label => {
+    if (await p.evaluate(() => innerWidth) >= 1024) {
+      await p.getByRole('button', { name: label, exact: true }).first().click();
+      return;
+    }
+    const bottomNav = p.getByRole('navigation', { name: 'Navigasi bawah panel admin' });
+    const primary = bottomNav.getByRole('button', { name: label, exact: true });
+    if (await primary.count()) await primary.click();
+    else {
+      await bottomNav.getByRole('button', { name: 'Menu navigasi', exact: true }).click();
+      await p.getByRole('button', { name: label, exact: true }).last().click();
+    }
+  };
 
   const failures = [];
   let checked = 0;
@@ -30,12 +43,16 @@ async page => {
     { width: 1440, height: 900 }, { width: 1536, height: 864 },
   ]) {
     await p.setViewportSize(viewport);
-    const labels = await p.locator('nav[aria-label="Modul panel pengurus"]:visible button')
+    const labels = await p.locator('aside nav').first().locator('button')
       .evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')));
     for (const label of labels) {
-      await p.getByRole('button', { name: label, exact: true }).first().click();
-      const issues = await p.evaluate(() => {
+      await clickModule(label);
+      const issues = await p.evaluate(currentLabel => {
         const issues = [];
+        const headings = [...document.querySelectorAll('main h2, main h3')].map(el => el.textContent.trim());
+        if (headings.filter(text => text === currentLabel).length > 1) issues.push(`duplicate title: ${currentLabel}`);
+        if (currentLabel === 'Master data' && headings.includes('Data master')) issues.push('duplicate title: Data master');
+        if (currentLabel === 'Manajemen user' && headings.includes('Pengguna dan akses')) issues.push('duplicate title: Pengguna dan akses');
         if (document.documentElement.scrollWidth > innerWidth) issues.push('page exceeds viewport');
         for (const el of document.querySelectorAll('main div, main form, main section, main label')) {
           if (el.clientWidth && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'visible') {
@@ -43,7 +60,7 @@ async page => {
           }
         }
         return issues.slice(-8);
-      });
+      }, label);
       if (issues.length) failures.push({ viewport, label, issues });
       checked++;
     }
@@ -109,7 +126,7 @@ async page => {
       ['Agenda', 'Tambah agenda', '#agenda-title'],
       ['Manajemen user', 'Tambah pengguna', '#create-user-name'],
     ]) {
-      await p.getByRole('button', { name: module, exact: true }).first().click();
+      await clickModule(module);
       await p.getByRole('button', { name: action, exact: true }).click();
       await p.locator(field).fill('NamaPanjangUntukUji'.repeat(6));
       const overflow = await p.evaluate(() => [...document.querySelectorAll('main form, main fieldset, main input, main select, main textarea')]
@@ -122,7 +139,15 @@ async page => {
     }
   }
   await p.setViewportSize({ width: 375, height: 812 });
-  await p.getByRole('button', { name: 'Pelanggan buletin', exact: true }).last().click();
+  const bottomBar = await p.getByRole('navigation', { name: 'Navigasi bawah panel admin' }).evaluate(el => ({
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+    overflowX: getComputedStyle(el).overflowX,
+  }));
+  if (bottomBar.scrollWidth > bottomBar.clientWidth || bottomBar.overflowX === 'auto' || bottomBar.overflowX === 'scroll') {
+    throw new Error('Mobile bottom bar must fit without its own scrollbar: ' + JSON.stringify(bottomBar));
+  }
+  await clickModule('Pelanggan buletin');
   const tableScroll = await p.locator('table').evaluate(table => {
     const container = table.parentElement;
     container.scrollLeft = container.scrollWidth;

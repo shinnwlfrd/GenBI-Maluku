@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { AdminCMSPage } from './AdminCMSPage';
-import { Button, Card, Field } from './DesignSystemUI';
-import { Spinner, StatusNotice } from './FeedbackState';
+import { Button, Field } from './DesignSystemUI';
+import { PanelSkeleton, Spinner, StatusNotice } from './FeedbackState';
+import { VantaBackdrop } from './VantaBackdrop';
 import { AdminUserPublic, AdminPage, PermissionAction, hasPermission } from '../utils/accessControl';
 import { CmsDocument, normalizeCmsDocument, validateManagementChange } from '../utils/adminManagement';
 import { cmsChanges } from '../utils/cmsChanges';
 import { canRolePublish, generateSlug } from '../utils/cmsLogic';
 import { normalizeAdminDocument } from '../utils/adminDocument';
 import { setPostStatuses } from '../utils/adminEdits';
+
+// Adjustable login backdrop: set VITE_LOGIN_BG_URL or replace this default image.
+const LOGIN_BG_URL = import.meta.env.VITE_LOGIN_BG_URL || '/og-genbi-maluku.jpg';
 
 export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPublished: (document: CmsDocument) => void }> = ({ onNavigate, onPublished }) => {
   const [user, setUser] = useState<AdminUserPublic | null>(null);
@@ -21,6 +25,12 @@ export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPubli
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [editorEpoch, setEditorEpoch] = useState(0);
+  const [showSkeleton, setShowSkeleton] = useState(false);
+  useEffect(() => {
+    if (!loading) { setShowSkeleton(false); return; }
+    const timer = window.setTimeout(() => setShowSkeleton(true), 900);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
   const [referenceDate, setReferenceDate] = useState(new Date().toISOString().slice(0, 10));
 
   async function loadContent() {
@@ -66,9 +76,9 @@ export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPubli
     setBusy(true); setError('');
     try {
       const response = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Gagal masuk.');
-      const session = await fetch('/api/admin/me', { cache: 'no-store' }).then(r => r.json());
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Gagal masuk. Server tidak merespons dengan benar. Coba lagi.');
+      const session = await fetch('/api/admin/me', { cache: 'no-store' }).then(r => r.json().catch(() => ({})));
       if (!session.user) throw new Error('Sesi tidak dapat dibaca. Silakan masuk kembali.');
       setUser(session.user); setPassword('');
       await loadContent();
@@ -173,25 +183,41 @@ export const AdminPortal: React.FC<{ onNavigate: (path: string) => void; onPubli
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
   if (loading) return (
-    <main className="flex min-h-[60vh] items-center justify-center p-8" aria-busy="true">
-      <p className="flex items-center gap-3 text-sm font-medium text-ink-muted">
-        <Spinner className="h-5 w-5" />
-        <span role="status">Memuat panel admin...</span>
-      </p>
+    <main className="fixed inset-0 z-50 flex items-center justify-center bg-navy-900/45 p-6 backdrop-blur-md" aria-busy="true">
+      <div className="flex w-full max-w-sm flex-col items-center text-center">
+        <span className="inline-flex h-24 w-24 items-center justify-center rounded-3xl bg-white p-3 shadow-2xl" aria-hidden="true">
+          <img src="/logo-genbi.webp" alt="" width={96} height={96} className="h-full w-full object-contain" />
+        </span>
+        <p className="mt-5 font-display text-2xl font-bold text-white">GenBI Maluku</p>
+        <p className="mt-3 flex items-center gap-3 text-sm font-medium text-white">
+          <Spinner className="h-6 w-6 text-gold-500" />
+          <span role="status">Memuat panel admin...</span>
+        </p>
+        {showSkeleton && <PanelSkeleton className="mt-6" />}
+      </div>
     </main>
   );
   if (!user) return (
-    <main className="min-h-screen bg-surface px-4 py-12">
-      <Card className="mx-auto max-w-md space-y-5 p-6">
-        <h1 className="text-2xl font-bold text-navy-900">Masuk panel GenBI Maluku</h1>
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-navy-900 px-4 py-12">
+      <img src={LOGIN_BG_URL} alt="" width={1200} height={630} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 bg-navy-900/70" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-navy-900/40 via-transparent to-navy-900/60" />
+      <VantaBackdrop backgroundAlpha={0.35} className="pointer-events-none absolute inset-0 overflow-hidden" />
+      <div className="relative z-10 w-full max-w-md space-y-5 rounded-2xl border border-white/35 bg-white/10 p-6 text-white shadow-2xl backdrop-blur-xl sm:p-8 [&_label]:text-white">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5" aria-hidden="true">
+            <img src="/logo-genbi.webp" alt="" width={48} height={48} className="h-full w-full object-contain" />
+          </span>
+          <h1 className="text-2xl font-bold text-white">Masuk panel GenBI Maluku</h1>
+        </div>
         {error && <StatusNotice tone="error">{error}</StatusNotice>}
         <form onSubmit={login} className="space-y-4">
-          <Field id="admin-username" label="Username"><input id="admin-username" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} className="min-h-11 w-full rounded-lg border border-ink-muted px-3 focus-visible:outline-navy-900" /></Field>
-          <Field id="admin-password" label="Kata sandi"><input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="min-h-11 w-full rounded-lg border border-ink-muted px-3 focus-visible:outline-navy-900" /></Field>
+          <Field id="admin-username" label="Username"><input id="admin-username" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)} className="min-h-11 w-full rounded-lg border border-white/40 bg-white/90 px-3 text-ink focus-visible:outline-gold-500" /></Field>
+          <Field id="admin-password" label="Kata sandi"><input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="min-h-11 w-full rounded-lg border border-white/40 bg-white/90 px-3 text-ink focus-visible:outline-gold-500" /></Field>
           <Button type="submit" disabled={busy}>{busy ? <><Spinner /> Memproses...</> : 'Masuk'}</Button>
         </form>
-        <a href="/" className="inline-flex min-h-11 items-center text-sm text-navy-900 hover:underline">Kembali ke situs publik</a>
-      </Card>
+        <a href="/" className="inline-flex min-h-11 items-center text-sm font-semibold text-white hover:underline">Kembali ke situs publik</a>
+      </div>
     </main>
   );
 
