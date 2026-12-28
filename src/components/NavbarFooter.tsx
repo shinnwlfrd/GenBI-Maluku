@@ -55,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
   };
 
   return (
-    <header className="sticky top-0 isolate z-40 overflow-hidden border-b border-navy-800 bg-navy-900 text-white shadow-2xs">
+    <header className="sticky top-0 isolate z-40 overflow-hidden border-b-2 border-brand-700 bg-navy-900 text-white shadow-2xs">
       <VantaBackdrop />
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 md:gap-8 md:px-8 lg:px-8">
         {/* Zone 1: Consistent Serif Wordmark */}
@@ -85,7 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                 ariaCurrent={active ? 'page' : undefined}
                 className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:rounded-full after:origin-left after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   active
-                    ? 'text-white font-semibold after:bg-white after:scale-x-100'
+                    ? 'text-white font-semibold after:bg-brand-700 after:scale-x-100'
                     : 'text-white/85 hover:text-white after:bg-white/60 after:scale-x-0 hover:after:scale-x-100'
                 }`}
               >
@@ -100,7 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
           <AppLink
             to="/#bantuan-pendidikan"
             onNavigate={handleNav}
-            className="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-navy-900 hover:bg-navy-100 hover-btn-glide shadow-2xs hover:shadow-sm whitespace-nowrap shrink-0"
+            className="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-700 text-white hover:bg-brand-800 hover-btn-glide shadow-2xs hover:shadow-sm whitespace-nowrap shrink-0"
           >
             Info Bantuan Pendidikan
           </AppLink>
@@ -194,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
                 ariaCurrent={active ? 'page' : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold-500 ${
                   active
-                    ? 'bg-white/10 font-bold text-white shadow-[inset_0_2px_0_0_#D4A017]'
+                    ? 'bg-brand-700 font-bold text-white'
                     : 'text-white/85 active:bg-white/10'
                 }`}
               >

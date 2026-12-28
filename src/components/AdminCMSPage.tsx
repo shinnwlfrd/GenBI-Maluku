@@ -779,7 +779,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               onClick={() => selectAdminTab(tab)}
               className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors motion-reduce:transition-none ${
                 selectedTab === tab
-                  ? 'bg-gold-500 font-semibold text-navy-900'
+                  ? 'bg-brand-700 font-semibold text-white'
                   : 'text-white/85 hover:bg-white/10 active:bg-white/20'
               }`}
             >
@@ -2344,7 +2344,7 @@ export const AdminCMSPage: React.FC<AdminCMSPageProps> = ({
               aria-pressed={selectedTab === tab}
               title={label}
               onClick={() => selectAdminTab(tab)}
-              className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-semibold leading-tight transition-colors motion-reduce:transition-none ${selectedTab === tab ? 'bg-gold-500 text-navy-900' : 'text-white/85 hover:bg-white/10 active:bg-white/20'}`}
+              className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-semibold leading-tight transition-colors motion-reduce:transition-none ${selectedTab === tab ? 'bg-brand-700 text-white' : 'text-white/85 hover:bg-white/10 active:bg-white/20'}`}
             >
               <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
               <span className="max-w-full truncate">{tab === 'pengurus' ? 'Pengurus' : tab === 'berita' ? 'Berita' : tab === 'master' ? 'Master' : label}</span>
